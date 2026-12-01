@@ -8,6 +8,22 @@
 <style>
 :root{color-scheme:light;--bg:#f5e9ed;--ink:#472d39;--muted:#806675;--rose:#956478;--card:#fff9fb;--border:#e9d8df}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:440px;margin:auto;padding:max(32px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}h1{font-size:34px;letter-spacing:-1.6px;line-height:1.05;margin:14px 0 8px}p{margin:0 0 14px}.muted{color:var(--muted);font-size:14px}.brand{font-size:11px;font-weight:750;letter-spacing:1.9px;color:var(--rose)}.preview{margin:22px 0;background:#a67385;color:#fff;border-radius:26px;padding:17px;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;min-height:145px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.7px;color:#ffe1ed}.subject{font-size:18px;font-weight:700;margin:5px 0}.time{font-size:33px;letter-spacing:-1px;font-weight:750;line-height:1.1}.next{background:#ffffff21;padding:12px;border-radius:16px}.next div{font-weight:650;margin-top:8px}.next small,.preview small{font-size:11px;color:#ffe9f0}.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:19px;margin:12px 0}.button{border:0;border-radius:16px;padding:15px 16px;width:100%;display:block;text-align:center;text-decoration:none;background:var(--rose);color:white;font:inherit;font-weight:700;cursor:pointer;min-height:52px}.button.secondary{background:#efdee5;color:var(--ink);margin-top:9px}.button:disabled{opacity:.55;cursor:default}.button:focus-visible,a:focus-visible{outline:3px solid #502e40;outline-offset:3px}.steps{padding-left:22px;margin:12px 0 0}.steps li{padding-left:3px;margin:0 0 11px}.steps li:last-child{margin-bottom:0}h2{font-size:18px;margin:0 0 10px}.status{font-size:13px;margin:10px 0 0;color:var(--muted);min-height:20px}.status.ok{color:#42664e}.status.err{color:#9e3949}a{color:var(--rose)}textarea{width:100%;font:12px monospace;border:1px solid var(--border);border-radius:10px;padding:8px;height:120px;margin:12px 0 0;background:white;color:#33232a}footer{text-align:center;font-size:12px;color:var(--muted);margin:22px 0 0}details summary{cursor:pointer;font-size:14px;font-weight:600}
+
+.profile-list{display:grid;gap:12px;margin:12px 0 16px}
+.profile{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:18px;padding:14px;background:#fff}
+.profile.active{border-color:#d6b7c5;background:#fff7fa}
+.profile-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+.profile-title h3{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.3px}
+.profile-meta{font-size:12px;color:var(--muted);margin:0 0 12px}
+.profile-tag{font-size:10px;font-weight:700;letter-spacing:.5px;white-space:nowrap;color:#42664e;background:#e6f0e7;border-radius:20px;padding:3px 8px}
+.profile.locked{background:#f0ecee;min-height:145px;border-color:#e0d9dc;isolation:isolate}
+.profile.locked .locked-body{opacity:.55}
+.profile.locked .button{background:#d7cfd3;color:#665962;opacity:1;cursor:not-allowed}
+.tape{position:absolute;z-index:2;pointer-events:none;left:-18%;width:136%;height:28px;display:flex;align-items:center;justify-content:center;gap:14px;background:repeating-linear-gradient(135deg,#fbd34d 0 14px,#f6c43e 14px 28px);color:#322810;border-top:1px solid #d5a92a;border-bottom:1px solid #d5a92a;font-size:11px;font-weight:850;letter-spacing:1.8px;white-space:nowrap;box-shadow:0 2px 6px #30200018;overflow:hidden}
+.tape.a{top:43%;transform:rotate(-12deg)}
+.tape.b{top:60%;transform:rotate(9deg)}
+.tape span{padding:0 8px}
+@media(max-width:350px){.profile-title{flex-wrap:wrap}.profile-title h3{font-size:16px}.tape{font-size:10px;letter-spacing:1px}}
 </style>
 </head>
 <body><main>
@@ -23,9 +39,25 @@
 <a class="button secondary" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a>
 </section>
 <section class="card">
-<h2>2. Скопируй готовый код</h2>
-<button class="button" id="copy" disabled>Загрузка кода…</button>
-<p id="status" class="status" role="status" aria-live="polite">Подключаемся к Rose Schedule.</p>
+<h2>2. Выбери свой профиль</h2>
+<p class="muted">У каждого профиля своё расписание. Скопируй код для своего класса.</p>
+<div class="profile-list">
+  <article class="profile active">
+    <div class="profile-title"><h3>Физмат</h3><span class="profile-tag">ДОСТУПНО</span></div>
+    <p class="profile-meta">Физико-математический профиль</p>
+    <button class="button" id="copy" disabled>Загрузка кода…</button>
+    <p id="status" class="status" role="status" aria-live="polite">Подключаемся к Rose Schedule.</p>
+  </article>
+  <article class="profile locked" aria-label="Социально-экономический профиль — скоро, пока недоступен">
+    <div class="locked-body">
+      <div class="profile-title"><h3>Соц-эко</h3></div>
+      <p class="profile-meta">Социально-экономический профиль</p>
+      <button class="button" disabled aria-disabled="true">Скопировать код</button>
+    </div>
+    <div class="tape a" aria-hidden="true"><span>СКОРО</span> ◆ <span>COMING SOON</span> ◆ <span>СКОРО</span></div>
+    <div class="tape b" aria-hidden="true"><span>COMING SOON</span> ◆ <span>СКОРО</span> ◆ <span>COMING SOON</span></div>
+  </article>
+</div>
 <a class="button secondary" href="scriptable:///">Открыть Scriptable</a>
 <ol class="steps"><li>Нажми <b>+</b> в Scriptable.</li><li>Вставь скопированный код.</li><li>Назови скрипт <b>Rose Schedule</b> и нажми ▶.</li></ol>
 <details id="fallback"><summary>Не получается скопировать?</summary><textarea id="code" readonly aria-label="Код Rose Schedule" spellcheck="false"></textarea><p class="muted">Выдели весь код вручную или <a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">открой файл на GitHub</a> и используй кнопку копирования.</p></details>
@@ -48,8 +80,8 @@ async function load(){
       if(!response.ok)throw Error('HTTP '+response.status);
       const body=await response.text();
       if(body.length<100||!body.includes('Rose Schedule OTA')||!body.includes(RAW+'manifest.json'))throw Error('Некорректный установщик');
-      code=body;box.value=code;button.textContent='Скопировать код';button.disabled=false;
-      say('Готово. Адрес автообновлений уже встроен.');return;
+      code=body;box.value=code;button.textContent='Скопировать код · Физмат';button.disabled=false;
+      say('Расписание физмата. Автообновления уже настроены.');return;
     }catch(error){last=error}
   }
   say('Не удалось загрузить код. Повтори попытку или открой файл на GitHub.','err');
