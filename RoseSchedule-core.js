@@ -34,7 +34,15 @@ if(!fm.fileExists(dir)) fm.createDirectory(dir,true);
 const settingsPath=fm.joinPath(dir,'settings.json');
 const cachePath=fm.joinPath(dir,'remote.json');
 const defaultData={times:DEFAULT_TIMES,week:DEFAULT_WEEK,rooms:DEFAULT_ROOMS,overrides:DEFAULT_OVERRIDES,homework:{},holidays:[]};
-function readJSON(path,fallback){try{return JSON.parse(fm.readString(path));}catch(e){return fallback;}}
+function readJSON(path,fallback){
+  try {
+    if (!fm.fileExists(path)) return fallback;
+    const raw = fm.readString(path);
+    if (typeof raw !== 'string' || !raw.trim()) return fallback;
+    const value = JSON.parse(raw);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+  } catch(e) { return fallback; }
+}
 function saveJSON(path,value){fm.writeString(path,JSON.stringify(value));}
 let settings={theme:'Rose',url:'',alerts:false,local:null,...readJSON(settingsPath,{})};
 const themes={Rose:ROSE,AMOLED:{...ROSE,light:'#242427',middle:'#101012',dark:'#000000',text:'#FFFFFF',soft:'#C6C6CA'},Lavender:{...ROSE,light:'#ABA0CE',middle:'#81729F',dark:'#57456F',text:'#FFFFFF',soft:'#F0E7FF'},Cream:{...ROSE,light:'#D9C6B4',middle:'#B9A08E',dark:'#987B68',text:'#FFFFFF',soft:'#FFF3E6'}};

@@ -6,9 +6,23 @@ const fs = FileManager.local();
 const root = fs.joinPath(fs.documentsDirectory(), 'RoseSchedule-OTA');
 if (!fs.fileExists(root)) fs.createDirectory(root, true);
 const statePath = fs.joinPath(root, 'state.json');
-const read = (path, fallback) => {try{return JSON.parse(fs.readString(path));}catch(e){return fallback;}};
-let state = read(statePath, {source: DEFAULT_MANIFEST, active: 0, checked: 0});
+const read = (path, fallback) => {
+  try {
+    if (!fs.fileExists(path)) return fallback;
+    const raw = fs.readString(path);
+    if (typeof raw !== 'string' || !raw.trim()) return fallback;
+    const value = JSON.parse(raw);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+  } catch(e) { return fallback; }
+};
+const defaults = {source: DEFAULT_MANIFEST, active: 0, checked: 0, previous: 0};
+let state = {...defaults, ...read(statePath, {})};
+if (typeof state.source !== 'string') state.source = DEFAULT_MANIFEST;
+for (const k of ['active','checked','previous']) {
+  if (!Number.isSafeInteger(state[k]) || state[k] < 0) state[k] = 0;
+}
 const save = () => fs.writeString(statePath, JSON.stringify(state));
+save();
 function validSource(u){return /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+\/manifest\.json$/.test(u)&&!u.includes('/../')&&!u.includes('/./');}
 function pathFor(v){return fs.joinPath(root,'core-'+v+'.js');}
 function folderURL(){return state.source.slice(0,-'manifest.json'.length);}
@@ -93,7 +107,15 @@ if(!fm.fileExists(dir)) fm.createDirectory(dir,true);
 const settingsPath=fm.joinPath(dir,'settings.json');
 const cachePath=fm.joinPath(dir,'remote.json');
 const defaultData={times:DEFAULT_TIMES,week:DEFAULT_WEEK,rooms:DEFAULT_ROOMS,overrides:DEFAULT_OVERRIDES,homework:{},holidays:[]};
-function readJSON(path,fallback){try{return JSON.parse(fm.readString(path));}catch(e){return fallback;}}
+function readJSON(path,fallback){
+  try {
+    if (!fm.fileExists(path)) return fallback;
+    const raw = fm.readString(path);
+    if (typeof raw !== 'string' || !raw.trim()) return fallback;
+    const value = JSON.parse(raw);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+  } catch(e) { return fallback; }
+}
 function saveJSON(path,value){fm.writeString(path,JSON.stringify(value));}
 let settings={theme:'Rose',url:'',alerts:false,local:null,...readJSON(settingsPath,{})};
 const themes={Rose:ROSE,AMOLED:{...ROSE,light:'#242427',middle:'#101012',dark:'#000000',text:'#FFFFFF',soft:'#C6C6CA'},Lavender:{...ROSE,light:'#ABA0CE',middle:'#81729F',dark:'#57456F',text:'#FFFFFF',soft:'#F0E7FF'},Cream:{...ROSE,light:'#D9C6B4',middle:'#B9A08E',dark:'#987B68',text:'#FFFFFF',soft:'#FFF3E6'}};
