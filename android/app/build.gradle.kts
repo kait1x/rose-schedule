@@ -19,8 +19,8 @@ android {
         applicationId = namespace
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.5.6"
+        versionCode = 12
+        versionName = "0.6.0"
     }
 
     signingConfigs {
@@ -41,7 +41,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    testOptions { unitTests.all { it.workingDir(project.projectDir) } }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.workingDir(project.projectDir) }
+    }
 }
 
 kotlin { jvmToolchain(21); compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
@@ -54,5 +57,6 @@ dependencies {
     implementation(libs.lifecycle)
     implementation(libs.work)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     implementation(libs.gson)
 }

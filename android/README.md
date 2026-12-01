@@ -13,24 +13,32 @@
 
 В настройках есть отметка о последней успешной синхронизации, выбор системной темы Material You, Rose, AMOLED, Lavender или Cream, HEX-акцент и однотонный режим и опциональные уведомления за пять минут до урока. Android может задерживать фоновые события. Виджет показывает время по звонкам. После смены профиля уже размещённые виджеты сохраняют собственный выбор. Данные и темы распределены по профилям.
 
-## Сборка
+## Обновления
 
-Установите JDK 21 и Android SDK с платформой 36 и Android SDK Build-Tools 36.0.0. Укажите путь к SDK через `ANDROID_HOME` или `sdk.dir` в локальном `local.properties`.
+Приложение раз в 6 часов проверяет [релизы](https://github.com/kait1x/rose-schedule/releases) с тегом `android-v*` и предлагает обновиться. APK скачивается только с GitHub, а Android ставит его поверх, только если подпись совпадает.
+
+## Выпуск новой версии
+
+1. Подними `versionCode` и `versionName` в `app/build.gradle.kts`.
+2. Опиши изменения в `release-notes/<версия>.md`.
+3. Закоммить в `main` и поставь тег:
+
+```bash
+git tag android-v0.6.1 && git push origin android-v0.6.1
+```
+
+GitHub Actions прогонит тесты, соберёт APK, подпишет его ключом из секретов `ROSE_KEYSTORE_B64` и `ROSE_KEYSTORE_PASSWORD` и опубликует релиз. Если `versionName` не совпадает с тегом, сборка остановится.
+
+## Сборка вручную
+
+Нужны JDK 21 и Android SDK 36 (Build-Tools 36.0.0). Путь к SDK — через `ANDROID_HOME` или `sdk.dir` в `local.properties`.
 
 ```bash
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Debug APK появится в `app/build/outputs/apk/debug/app-debug.apk`. Для установки через ADB:
+Debug APK: `app/build/outputs/apk/debug/app-debug.apk`. Подписанный релиз: задай `ROSE_SIGNING_PROPERTIES` — путь к файлу с `storeFile`, `storePassword`, `keyAlias`, `keyPassword` — и запусти `./gradlew :app:assembleRelease`. Ключ и этот файл никогда не коммить.
 
-```bash
-adb install app/build/outputs/apk/debug/app-debug.apk
-```
+`WidgetLayoutTest` рисует виджет в типичных размерах и с крупным шрифтом и падает, если текст обрезается. Картинки появляются в `app/build/widget-shots/`.
 
-Для подписанного Release задайте `ROSE_SIGNING_PROPERTIES` абсолютным путём к закрытому файлу Java properties с полями `storeFile`, `storePassword`, `keyAlias` и `keyPassword`, затем запустите `./gradlew :app:assembleRelease`. Храните ключ и этот файл вне исходников. Для установки поверх ранее установленной версии подпись должна совпадать.
-
-```bash
-apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
-```
-
-Канал обновлений APK отдельно от расписания ещё не настроен. Расписание синхронизируется с двумя публичными адресами из комплекта через HTTPS. Для проекта используется идентификатор `ru.shadechat.roseschedule`.
+Идентификатор приложения: `ru.shadechat.roseschedule`.

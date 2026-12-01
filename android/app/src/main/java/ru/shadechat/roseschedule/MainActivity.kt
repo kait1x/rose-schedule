@@ -43,6 +43,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -259,6 +262,7 @@ private fun RoseScreen(model: RoseViewModel) {
         }
     }
     LaunchedEffect(profile) { profile?.let(model::openProfile) }
+    LaunchedEffect(resume) { model.app.updater.refresh(force = false) }
     LaunchedEffect(navigate) {
         if (navigate > 0 && profile != null) {
             config = false
@@ -324,6 +328,7 @@ private fun RoseScreen(model: RoseViewModel) {
                                 )
                                 Profiles(profile, model::select)
                             }
+                            UpdateBanner(model.app.updater)
                             WidgetPreview(visibleProfile, appearance, state, status, cached.at) {
                                 if (profile != null) WidgetRuntime.requestSync(activity, profile, true)
                             }
@@ -625,11 +630,11 @@ private fun SettingsScreen(
                 ) {
                     Text("Добавить виджет на главный экран")
                 }
-                Text(
-                    "Rose Schedule 0.5.6",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            }
+        }
+        item {
+            SettingsSection("Обновления") {
+                UpdateSettings(model.app.updater, AppVersions.current(context))
             }
         }
     }
@@ -977,4 +982,85 @@ class WidgetConfigActivity : ComponentActivity() {
             }
         }
     }
+}
+
+@Composable
+private fun UpdateBanner(updater: AppUpdater) {
+    val state by updater.state.collectAsState()
+    val update = when (val current = state) {
+        is UpdateState.Available -> current.update
+        is UpdateState.Downloading -> current.update
+        is UpdateState.Installing -> current.update
+        is UpdateState.Failed -> current.update
+        else -> null
+    } ?: return
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "Доступна версия ${update.version}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            UpdateAction(updater, state, update)
+        }
+    }
+}
+
+@Composable
+private fun UpdateSettings(updater: AppUpdater, version: String) {
+    val state by updater.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    Text("Установлена версия $version", style = MaterialTheme.typography.bodyMedium)
+    when (val current = state) {
+        is UpdateState.Available -> UpdateAction(updater, current, current.update)
+        is UpdateState.Downloading -> UpdateAction(updater, current, current.update)
+        is UpdateState.Installing -> UpdateAction(updater, current, current.update)
+        is UpdateState.Failed -> if (current.update != null) UpdateAction(updater, current, current.update) else {
+            UpdateMessage(current.message)
+            OutlinedButton(onClick = { scope.launch { updater.refresh(force = true) } }, modifier = Modifier.fillMaxWidth()) {
+                Text("Проверить ещё раз")
+            }
+        }
+        else -> {
+            if (current == UpdateState.UpToDate) UpdateMessage("Это последняя версия")
+            OutlinedButton(
+                enabled = current != UpdateState.Checking,
+                onClick = { scope.launch { updater.refresh(force = true) } },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (current == UpdateState.Checking) "Проверка…" else "Проверить обновления")
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateAction(updater: AppUpdater, state: UpdateState, update: AppUpdate) {
+    val scope = rememberCoroutineScope()
+    val notes = update.notes.lineSequence().map(String::trim)
+        .filter { it.startsWith("- ") || it.startsWith("* ") }.take(4).joinToString("\n") { "• " + it.drop(2) }
+    if (notes.isNotEmpty()) Text(notes, style = MaterialTheme.typography.bodySmall)
+    when (state) {
+        is UpdateState.Downloading -> {
+            LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
+            UpdateMessage("Загрузка… ${(state.progress * 100).toInt()}%")
+        }
+        is UpdateState.Installing -> UpdateMessage("Подтверди установку в системном окне")
+        else -> {
+            if (state is UpdateState.Failed) UpdateMessage(state.message)
+            Button(onClick = { scope.launch { updater.install(update) } }, modifier = Modifier.fillMaxWidth()) {
+                Text("Обновить")
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateMessage(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

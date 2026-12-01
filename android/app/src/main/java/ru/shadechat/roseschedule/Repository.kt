@@ -210,6 +210,7 @@ class RoseApp : android.app.Application() {
     }
 
     val edits by lazy { LocalEdits(this) }
+    val updater by lazy { AppUpdater(this) }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)

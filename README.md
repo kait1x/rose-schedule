@@ -8,7 +8,7 @@
 |---|---|---|
 | Что это | Скрипт для [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) | Нативное приложение (Kotlin, Material 3) |
 | Установка | `RoseSchedule.js` в Scriptable | APK из [Releases](https://github.com/kait1x/rose-schedule/releases/latest) |
-| Обновление кода | Само, по OTA через `manifest.json` | Новый APK из Releases |
+| Обновление кода | Само, по OTA через `manifest.json` | Из приложения, по кнопке «Обновить» |
 | Требования | iOS 14+ | Android 8.0+ |
 
 ## 📱 iOS
@@ -25,7 +25,7 @@
 2. Запусти Rose Schedule и выбери профиль.
 3. Нажми «Добавить виджет» или добавь его через меню виджетов лаунчера.
 
-Сборка из исходников и остальное в [android/README.md](android/README.md).
+Новые версии приложение предложит само. Сборка, выпуск релизов и остальное в [android/README.md](android/README.md).
 
 ## 🗂 Структура
 
@@ -35,13 +35,14 @@
 ├── manifest.json            iOS: версия OTA
 ├── RoseSchedule-data.json   расписание Физмата (общее для iOS и Android)
 ├── soc-eco/                 то же для Соц-эко
-└── android/                 Android-приложение
+├── android/                 Android-приложение
+└── .github/workflows/       проверка и релизы Android
 ```
 
 ## ✏️ Как обновлять
 
 - **Расписание:** правь `RoseSchedule-data.json` (или `soc-eco/RoseSchedule-data.json`). Обе платформы подхватят изменения при следующей синхронизации.
 - **Код iOS:** сначала `RoseSchedule-core.js`, затем `version` в `manifest.json`. Папку `android/` это не затрагивает.
-- **Android:** правки только внутри `android/`, затем новый релиз с APK. iOS-виджет эту папку не читает.
+- **Android:** правки только внутри `android/`, затем тег `android-vX.Y.Z` — GitHub сам соберёт и выложит APK. iOS-виджет эту папку не читает.
 
 > ⚠️ Формат `RoseSchedule-data.json` читают обе платформы. Если меняешь его структуру, а не просто данные, проверь и iOS, и Android.
