@@ -16,17 +16,30 @@
 .profile-title h3{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.3px}
 .profile-meta{font-size:12px;color:var(--muted);margin:0 0 12px}
 .profile-tag{font-size:10px;font-weight:700;letter-spacing:.5px;white-space:nowrap;color:#42664e;background:#e6f0e7;border-radius:20px;padding:3px 8px}
-@media(max-width:350px){.profile-title{flex-wrap:wrap}.profile-title h3{font-size:16px}</style>
+@media(max-width:350px){.profile-title{flex-wrap:wrap}.profile-title h3{font-size:16px}}
+:root{--ink:#221b22;--muted:#665861;--rose:#77405e;--bg:#faf6f4}
+main{max-width:1160px;padding:20px clamp(16px,4vw,54px) 40px}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:12px 0 20px}
+header a,footer a{color:inherit;text-underline-offset:4px}.brand{font-size:17px;letter-spacing:-.7px;color:var(--ink)}.brand b{color:#ae3d70}
+.hero{background:#211820;color:#fff4f5;position:relative;isolation:isolate;overflow:hidden;border-radius:32px;min-height:475px;padding:clamp(28px,5vw,70px);display:grid;align-content:center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+h1{font:normal clamp(68px,8.5vw,118px)/.86 Georgia,serif;letter-spacing:-.065em;margin:0 0 24px}h1 i{color:#ffb6cb}.hero p{max-width:330px;color:#eddae2}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions a{border:1px solid #aa8797;color:white;text-decoration:none;padding:10px 20px;border-radius:30px;font-weight:650}.actions a:first-child{background:#ffd5e1;color:#32202a;border-color:transparent}
+.preview{position:absolute;right:5%;bottom:8%;width:32%;min-width:250px;min-height:115px;margin:0;background:#49293bdc;backdrop-filter:blur(16px);border:1px solid #e6c6d469;box-shadow:0 15px 44px #140b1740}
+.install{max-width:830px;margin:48px auto}.install>h2{font:normal clamp(34px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-2px}.card{background:#fffdfc}.profile-list{grid-template-columns:repeat(2,minmax(0,1fr))}.profile{min-width:0}.profile-tag{display:none}.button:hover,.actions a:hover{filter:brightness(.93)}.card:target{outline:2px solid #b06786;outline-offset:3px}
+@media(max-width:720px){.hero{align-content:start;padding:32px 24px 175px;min-height:530px}.preview{right:18px;bottom:18px;width:min(78%,325px)}.hero p{max-width:255px}.profile-list{grid-template-columns:1fr}.install{margin:28px auto}.hero h1{font-size:72px}}
+</style>
 </head>
 <body><main>
-<div class="brand">ROSE / SCHOOL</div>
-<h1>Rose Schedule</h1>
-<p class="muted">Расписание на рабочем столе iPhone и Android. Установи один раз — дальше всё обновляется само.</p>
+<header><div class="brand"><b>✳</b> Rose / School</div><a href="https://github.com/kait1x/rose-schedule">GitHub ↗</a></header>
+<section class="hero"><canvas aria-hidden="true"></canvas>
+<h1>Rose<br><i>Schedule</i></h1>
+<p>Текущий урок и что дальше — на главном экране телефона.</p>
+<nav class="actions" aria-label="Установка"><a href="#iphone">Для iPhone ↓</a><a href="#android">Для Android ↓</a></nav>
 <div class="preview" aria-label="Пример оформления виджета">
 <div><div class="eyebrow">СЕЙЧАС ИДЁТ</div><div class="subject">Физика</div><div class="time">13:45</div><small>Конец урока · пример</small></div>
 <div class="next"><span class="eyebrow">ДАЛЬШЕ</span><div>Английский</div><small>13:55–14:35</small></div>
 </div>
-<section class="card">
+</section><div class="install"><h2>Установка</h2><section class="card" id="iphone">
 <h2>1. Установи Scriptable</h2>
 <a class="button secondary" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a>
 </section>
@@ -57,14 +70,55 @@
 </section>
 <section class="card"><h2>3. Добавь виджет</h2><ol class="steps"><li>Удерживай пустое место на домашнем экране.</li><li>Добавь средний виджет <b>Scriptable</b>.</li><li>Удерживай виджет, нажми «Изменить виджет» и выбери скрипт своего профиля.</li></ol></section>
 <section class="card" id="android">
-<h2>🤖 Android</h2>
+<h2>Установка на Android</h2>
 <p class="muted">Приложение с виджетом для Android 8.0+. Обновляется прямо из приложения.</p>
 <a class="button" id="apk" href="https://github.com/kait1x/rose-schedule/releases/latest">Скачать APK</a>
 <p class="status" id="apk-note">Если Android спросит, разреши установку из браузера.</p>
 </section>
 <p class="muted">Обновления приходят из репозитория автора автоматически. Устанавливай скрипт только если доверяешь автору: он может обновлять его код. iOS сама выбирает время перерисовки виджетов.</p>
-<footer><a href="https://github.com/kait1x/rose-schedule">GitHub · исходный код</a></footer>
+</div><footer><a href="https://github.com/kait1x/rose-schedule">GitHub · исходный код</a></footer>
 </main>
+<script>
+// Draw a rose from nested, folded petals in the hero's own coordinate system.
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let tilt = 0;
+function drawRose() {
+  const {width, height} = canvas.getBoundingClientRect();
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  ctx.scale(scale, scale);
+  ctx.translate(width * (width < 700 ? .91 : .76), height * (width < 700 ? .54 : .45));
+  const radius = Math.min(width * .45, height * .53);
+  ctx.rotate(-.30 + tilt);
+  for (let ring = 1; ring <= 150; ring++) {
+    const t = ring / 150;
+    ctx.beginPath();
+    for (let point = 0; point <= 320; point++) {
+      const angle = point * Math.PI / 160;
+      const petal = Math.cos(5 * angle - 7 * t);
+      const r = radius * t * (1 + .21 * petal);
+      const x = r * Math.cos(angle);
+      const y = r * Math.sin(angle) * .79 - radius * .22 * t * Math.sin(5 * angle - 7 * t);
+      if (point === 0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle = 'hsla(' + (326 + t * 24) + ',89%,' + (47 + t * 36) + '%,.78)';
+    ctx.lineWidth = .85;
+    ctx.stroke();
+  }
+}
+new ResizeObserver(drawRose).observe(canvas);
+let frame = 0;
+canvas.parentElement.addEventListener('pointermove', event => {
+  if (reducedMotion.matches || event.pointerType !== 'mouse') return;
+  const rect = canvas.getBoundingClientRect();
+  tilt = ((event.clientX - rect.left) / rect.width - .5) * .12;
+  if (!frame) frame = requestAnimationFrame(() => {drawRose(); frame = 0;});
+});
+</script>
 <script>
 const RAW='https://raw.githubusercontent.com/kait1x/rose-schedule/main/';
 function setup(id,name,folder){
