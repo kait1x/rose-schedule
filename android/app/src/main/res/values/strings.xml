@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Rose Schedule</string>
+    <string name="widget_description">Уроки и время звонка для Физмата и Соц-эко</string>
+    <string name="widget_loading">Rose Schedule · Выберите профиль</string>
+    <string name="refresh_schedule">Обновить расписание</string>
+    <string name="widget_picker_date">Среда, 2 дек. · Физмат</string>
+    <string name="widget_picker_status">Расписание на завтра</string>
+    <string name="widget_picker_subject">Алгебра</string>
+    <string name="widget_picker_time">08:20 – 09:10</string>
+    <style name="Theme.Rose" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF3F4</item>
+        <item name="android:colorAccent">#B13262</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
