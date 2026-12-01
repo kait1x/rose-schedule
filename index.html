@@ -86,7 +86,7 @@ header{height:66px;padding:0 0 16px}
 }
 .showcase .native{max-width:450px}
 .install{max-width:1100px}
-.install-links{display:flex;gap:14px;margin-bottom:16px}
+.install-links{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px}
 :root[data-platform=android] .actions a:first-child{background:transparent;color:#fff4f5;border-color:#aa8797}
 :root[data-platform=android] .actions a:last-child{background:#ffd5e1;color:#32202a;border-color:transparent}
 @media(max-width:850px){
@@ -131,6 +131,18 @@ header{height:66px;padding:0 0 16px}
 .studio .showcase{transform:translateY(var(--widget-rise,0px)) scale(var(--widget-scale,1))}
 .rose-stage .glass{scale:var(--rose-scale,1);opacity:var(--rose-opacity,1)}
 @media(max-width:850px){.day-clock{padding:10px 12px}.studio .showcase{overflow:hidden}}
+
+.ios-guide h2,.lock-guide h2{font-size:clamp(23px,3vw,32px)}
+.ios-picker{display:grid;gap:4px;width:fit-content;margin:12px 0 18px;font-size:14px;color:#664558}
+.ios-picker select{font:600 16px system-ui;color:#442638;background:#fff9fb;border:1px solid #c9aeb9;border-radius:10px;padding:8px;min-height:44px}
+.ios-steps>li+li{margin-top:16px}.ios-steps [data-install-profile]{margin-top:10px}
+.setup-figure{margin:12px 0 0}.setup-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #ebd8df;border-radius:12px;background:#fff6fa;font-size:14px}.setup-row strong{margin-left:auto;text-align:right}.setup-figure figcaption{color:var(--muted);font-size:12px;margin:4px 2px}
+.lock-guide{display:grid;grid-template-columns:1fr minmax(205px,.62fr);gap:18px;align-items:center}
+.lock-preview{margin:0;display:grid;justify-items:center;padding:12px 10px 24px;color:#fff4f8;border-radius:20px;background:radial-gradient(ellipse at 68% 32%,#8d4464,#30162b 72%);text-align:left}
+.lock-clock{font:650 clamp(38px,7vw,64px)/1.1 system-ui;letter-spacing:-.08em;margin-bottom:8px}
+.lock-widget{display:flex;align-items:center;gap:5px;border-radius:12px;padding:4px 6px;background:#ffffff29;min-width:145px;font:500 12px/1.12 system-ui}
+.lock-widget svg{width:31px;height:35px;padding:5px;border-radius:8px;background:#ffffff24}.lock-widget span,.lock-widget strong,.lock-widget small,.lock-widget time{display:block}.lock-widget small{font-size:10px;font-weight:700}.lock-widget strong{font-size:16px}
+@media(max-width:620px){.lock-guide{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body><main>
@@ -162,36 +174,39 @@ header{height:66px;padding:0 0 16px}
 <label>День <select id="demo-day"></select></label>
 <ol class="lesson-list" aria-label="Уроки выбранного дня"></ol>
 
-</div></section><div class="install" id="install"><h2>Установка</h2><nav class="install-links" aria-label="Инструкции по платформам"><a href="#iphone">iPhone</a><a href="#android">Android</a></nav><section class="card" id="iphone">
-<h2>1. Установи Scriptable</h2>
-<a class="button secondary" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a>
-</section>
-<section class="card">
-<h2>2. Выбери свой профиль</h2>
-<p class="muted">У каждого профиля своё расписание. Скопируй код для своего класса.</p>
-<div class="profile-list">
-  <article class="profile active">
-    <div class="profile-title"><h3>Физмат</h3><span class="profile-tag">ДОСТУПНО</span></div>
-    <p class="profile-meta">Физико-математический профиль</p>
+</div></section><div class="install" id="install"><h2>Установка</h2><nav class="install-links" aria-label="Инструкции по платформам"><a href="#iphone">iPhone</a><a href="#android">Android</a><a href="#iphone-lock">Экран блокировки</a></nav><section class="card ios-guide" id="iphone">
+<h2>Установка на iPhone</h2>
+<label class="ios-picker" for="install-profile">Твой профиль
+<select id="install-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
+<ol class="steps ios-steps">
+<li><b>Установи Scriptable.</b> <a href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store ↗</a></li>
+<li><b>Создай скрипт.</b> Скопируй код, открой Scriptable, нажми «+» и вставь его. Назови скрипт <strong class="install-name">Rose Schedule</strong> и запусти один раз.
+  <div data-install-profile="physics">
     <button class="button" id="copy-physics" disabled>Загрузка кода…</button>
-    <p id="status-physics" class="status" role="status" aria-live="polite">Загрузка установщика…</p>
-    <p class="profile-meta">Название скрипта: <b>Rose Schedule</b></p>
-    <details id="fallback-physics"><summary>Не получается скопировать?</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><p class="muted">Выдели весь код или <a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">открой файл на GitHub</a>.</p></details>
-  </article>
-  <article class="profile active">
-    <div class="profile-title"><h3>Соц-эко</h3><span class="profile-tag">ДОСТУПНО</span></div>
-    <p class="profile-meta">Социально-экономический профиль</p>
+    <p id="status-physics" class="status" role="status"></p>
+    <details id="fallback-physics"><summary>Код для ручного копирования</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">Открыть код на GitHub</a></details>
+  </div>
+  <div data-install-profile="social" hidden>
     <button class="button" id="copy-social" disabled>Загрузка кода…</button>
-    <p id="status-social" class="status" role="status" aria-live="polite">Загрузка установщика…</p>
-    <p class="profile-meta">Название скрипта: <b>Rose Schedule Соц-эко</b></p>
-    <details id="fallback-social"><summary>Не получается скопировать?</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><p class="muted">Выдели весь код или <a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">открой файл на GitHub</a>.</p></details>
-  </article>
-</div>
-<a class="button secondary" href="scriptable:///">Открыть Scriptable</a>
-<ol class="steps"><li>Нажми <b>+</b> в Scriptable.</li><li>Вставь скопированный код.</li><li>Назови скрипт как указано в карточке профиля и нажми ▶.</li></ol>
-
+    <p id="status-social" class="status" role="status"></p>
+    <details id="fallback-social"><summary>Код для ручного копирования</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">Открыть код на GitHub</a></details>
+  </div>
+  <a class="button secondary" href="scriptable:///">Открыть Scriptable</a>
+</li>
+<li><b>Добавь средний виджет Scriptable.</b> Удерживай виджет, нажми «Изменить виджет» и в поле «Script» выбери скрипт.
+  <figure class="setup-figure"><div class="setup-row"><span>Script</span><strong class="install-name">Rose Schedule</strong><span aria-hidden="true">›</span></div><figcaption>Схема настроек виджета</figcaption></figure>
+</li>
+</ol>
 </section>
-<section class="card"><h2>3. Добавь виджет</h2><ol class="steps"><li>Удерживай пустое место на домашнем экране.</li><li>Добавь средний виджет <b>Scriptable</b>.</li><li>Удерживай виджет, нажми «Изменить виджет» и выбери скрипт своего профиля.</li></ol></section>
+<section class="card lock-guide" id="iphone-lock">
+<div><h2>Виджет на экране блокировки</h2>
+<p>Удерживай экран блокировки, нажми «Настроить» и добавь прямоугольный виджет Scriptable под часами. Коснись добавленного виджета и выбери <strong class="install-name">Rose Schedule</strong>.</p>
+<p class="muted">Пример оформления. Оттенок зависит от настроек экрана блокировки.</p></div>
+<figure class="lock-preview" aria-label="Пример прямоугольного виджета на экране блокировки">
+<div class="lock-clock" aria-hidden="true">09:45</div>
+<div class="lock-widget"><svg aria-hidden="true"><use id="lock-icon" href="#ic-atom"/></svg><div><small>СЕЙЧАС</small><strong id="lock-subject">Физика проф.</strong><time>09:20–10:00</time></div></div>
+</figure>
+</section>
 <section class="card" id="android">
 <h2>Установка на Android</h2>
 <p class="muted">Приложение с виджетом для Android 8.0+. Обновляется прямо из приложения.</p>
@@ -370,7 +385,7 @@ function renderLesson() {
   const weekday = weekdays[Number(day.value)-1];
   const dateText = date.toLocaleDateString('ru',android ? {day:'numeric', month:'short'} : {day:'2-digit', month:'2-digit'});
   put('wdate', weekday + (android ? ', ' : ' · ') + dateText);
-  put('wmeta', android ? profile.selectedOptions[0].text : lesson+' / '+lessons.length+' · 0.5.8');
+  put('wmeta', android ? profile.selectedOptions[0].text : lesson+' / '+lessons.length+' · 0.5.9');
   put('lesson-count', 'Урок '+(lesson+1)+' из '+lessons.length);
   const mode = finished ? 'Уроки закончились' : between ? 'Перемена' : 'Сейчас идёт';
   document.querySelector('.mode').textContent = mode;
@@ -470,6 +485,19 @@ function setup(id,name,folder){
   });
   return load();
 }
+const installProfile = document.querySelector('#install-profile');
+installProfile.addEventListener('change', () => {
+  const social = installProfile.value === 'social';
+  document.querySelectorAll('[data-install-profile]').forEach(panel => {
+    panel.hidden = panel.dataset.installProfile !== installProfile.value;
+  });
+  document.querySelectorAll('.install-name').forEach(label => {
+    label.textContent = social ? 'Rose Schedule Соц-эко' : 'Rose Schedule';
+  });
+  document.querySelector('#lock-subject').textContent = social ? 'История (профиль)' : 'Физика проф.';
+  document.querySelector('#lock-icon').setAttribute('href',social ? '#ic-history' : '#ic-atom');
+});
+installProfile.dispatchEvent(new Event('change'));
 setup('physics','Физмат','');
 setup('social','Соц-эко','soc-eco/');
 </script><script>
