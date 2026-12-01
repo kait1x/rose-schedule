@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 8
-module.exports = { api: 1, version: 8, run: async function(options = {}) {
-// Rose Schedule 0.5.3 • iOS Scriptable
+// RoseSchedule OTA core, release 9
+module.exports = { api: 1, version: 9, run: async function(options = {}) {
+// Rose Schedule 0.5.4 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -143,18 +143,18 @@ function dayLabel(d,now) {
   if(dateKey(d)===dateKey(dayAt(now,1))) return 'Завтра';
   return `${DAYS[d.getDay()]} · ${pad(d.getDate())}.${pad(d.getMonth()+1)}`;
 }
-function drawProgress(parent, state) {
+function drawProgress(parent, state, compact=false) {
   const r=row(parent);
   const {main,same,active,now}=state;
   for (const l of same) {
     const past=l.to<=now, selected=main && l.i===main.i;
     const dot=r.addStack();
-    dot.size=new Size(selected?15:6,6);
+    dot.size=new Size(compact?(selected?10:4):(selected?15:6),compact?4:6);
     dot.cornerRadius=3;
     dot.backgroundColor=new Color(selected?accent():PALETTE.text,selected?1:past?0.65:0.25);
-    r.addSpacer(4);
+    if(l!==same[same.length-1])r.addSpacer(compact?3:4);
   }
-  r.addSpacer();
+  if(!compact)r.addSpacer();
 }
 // Use WidgetDate rather than periodic JavaScript for the countdown.
 function minutesLabel(target,now) {return '≈ '+Math.max(0,Math.ceil((target-now)/60000))+' мин';}
@@ -162,62 +162,80 @@ function refreshURL(family){return 'scriptable:///run?scriptName='+encodeURIComp
 function mainLesson(parent,state,small){
   const {main,active,now}=state;
   const label=({active:'СЕЙЧАС ИДЁТ',break:'ПЕРЕМЕНА',finished:'УРОКИ ЗАКОНЧИЛИСЬ',free:'СВОБОДНЫЙ ДЕНЬ',upcoming:'СЛЕДУЮЩИЙ УРОК'})[state.mode];
-  text(parent,label,small?10:11,'bold',PALETTE.soft); parent.addSpacer(4);
+  text(parent,label,10,'bold',PALETTE.soft); parent.addSpacer(3);
   const line=row(parent);
-  const icon=line.addStack();icon.size=new Size(small?27:34,small?27:34);icon.cornerRadius=9;
+  const icon=line.addStack();icon.size=new Size(small?27:29,small?27:29);icon.cornerRadius=9;
   icon.backgroundColor=new Color('#FFFFFF',0.15);icon.centerAlignContent();icon.addSpacer();
-  subjectIcon(icon,main.name,small?16:21);icon.addSpacer();line.addSpacer(6);
+  subjectIcon(icon,main.name,small?16:18);icon.addSpacer();line.addSpacer(6);
   const info=col(line);
   const ordinal=state.same.findIndex(l=>l.i===main.i)+1;
-  text(info,main.name,small?15:19,'bold',PALETTE.text,2);
+  text(info,main.name,small?15:17,'bold',PALETTE.text,small?2:1);
   text(info,(main.room?'каб. '+main.room:'Урок '+ordinal+' из '+state.same.length)+(main.changed?' · Замена':main.hw?' · ДЗ':''),10,'medium',PALETTE.soft);
-  line.addSpacer(); parent.addSpacer(4);
+  line.addSpacer(); parent.addSpacer(3);
   const counting=active||state.mode==='break'||(state.mode==='upcoming'&&state.mins<=60);
   if(counting){
-    text(parent,active?main.end:main.start,small?29:34,'heavy');
+    text(parent,active?main.end:main.start,small?29:32,'heavy');
     const subtitle=active?'Конец урока':'Начало урока';
-    text(parent,subtitle+(settings.liveTimer!==false?' · '+minutesLabel(active?main.to:main.from,now):''),small?10:12,'medium',PALETTE.soft,2);
+    text(parent,subtitle+(settings.liveTimer!==false?' · '+minutesLabel(active?main.to:main.from,now):''),small?10:11,'medium',PALETTE.soft,small?2:1);
   }else{
     text(parent,main.start+' – '+main.end,small?21:25,'heavy');
     text(parent,dayLabel(main.date,now),12,'medium',PALETTE.soft);
   }
   parent.addSpacer();
-  drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.3',9,'medium',PALETTE.soft);}
+  if(small)drawProgress(parent,state);
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.4',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
-  const r=row(parent); const today=state.today;const last=today[today.length-1];
+  const r=row(parent);r.size=new Size(0,14);
+  const today=state.today,last=today[today.length-1];
   if(last&&last.to>state.now){
-    text(r,'Домой в '+last.end,12,'bold',PALETTE.soft);
+    text(r,'Домой в '+last.end,11,'bold',PALETTE.soft);
     r.addSpacer();
+    if(state.same.length<=8){drawProgress(r,state,true);r.addSpacer();}
     text(r,'Ост. '+(today.length-state.done),11,'bold',PALETTE.soft);
   }else{
-    text(r,last?'Все уроки закончились':'Сегодня без уроков',11,'bold',PALETTE.soft);r.addSpacer();
+    text(r,last?'Все уроки закончились':'Сегодня без уроков',11,'bold',PALETTE.soft);
+    r.addSpacer();
     if(state.main)text(r,dayLabel(state.main.date,state.now),10,'medium',PALETTE.soft);
   }
 }
-function following(parent,state,width){
-  const panel=col(parent);panel.size=new Size(width,0);panel.cornerRadius=15;
+function compactSubject(name){
+  const names={'Обществознание':'Общество','Разговоры о важном':'Разговоры','Русский язык':'Русский','Физика / История':'Физика / ист.','Анализ текста':'Анализ текста','Физкультура':'Физ-ра','Информатика':'Информатика'};
+  return names[name]||name;
+}
+function following(parent,state,width,height){
+  const panel=col(parent);panel.size=new Size(width,height);panel.cornerRadius=13;
   panel.backgroundColor=new Color(PALETTE.panel,PALETTE.panelOpacity);panel.setPadding(7,8,7,8);
-  text(panel,'ДАЛЬШЕ',11,'bold',PALETTE.soft);panel.addSpacer(4);
+  text(panel,'ДАЛЬШЕ',10,'bold',PALETTE.soft);panel.addSpacer(3);
   if(!state.next.length){
-    panel.addSpacer();text(panel,'Последний урок',17,'bold',PALETTE.text,2);
-    panel.addSpacer(3);text(panel,'Дальше отдых',12,'medium',PALETTE.soft,2);panel.addSpacer();return;
+    panel.addSpacer();text(panel,'Последний урок',16,'bold',PALETTE.text,2);
+    panel.addSpacer(3);text(panel,'Дальше отдых',11,'medium',PALETTE.soft,2);panel.addSpacer();return;
   }
   if(state.next.length===1){
     const l=state.next[0];panel.addSpacer();
-    subjectIcon(panel,l.name,25);panel.addSpacer(4);
-    text(panel,l.name+(l.changed?' *':l.hw?' · ДЗ':''),17,'bold',PALETTE.text,2);
-    text(panel,l.room?l.start+' · каб. '+l.room:l.start+' – '+l.end,12,'medium',PALETTE.soft);
+    const line=row(panel);subjectIcon(line,l.name,18);line.addSpacer(5);
+    text(line,l.name+(l.changed?' *':l.hw?' · ДЗ':''),15,'bold',PALETTE.text,2);line.addSpacer();
+    panel.addSpacer(4);text(panel,l.room?l.start+' · каб. '+l.room:l.start+' – '+l.end,13,'medium',PALETTE.soft);
     panel.addSpacer();return;
   }
-  state.next.forEach((l,i)=>{
-    const title=row(panel);subjectIcon(title,l.name,14);title.addSpacer(4);
-    text(title,l.name+(l.changed?' *':l.hw?' · ДЗ':''),state.next.length===2?15:13,'bold',PALETTE.text,1);
-    title.addSpacer();
-    text(panel,l.room?l.start+' · каб. '+l.room:l.start+' – '+l.end,11,'medium',PALETTE.soft);
+  if(state.next.length===3){
+    panel.addSpacer();
+    for(let i=0;i<state.next.length;i++){
+      const l=state.next[i],line=row(panel);
+      text(line,compactSubject(l.name)+(l.changed?' *':l.hw?' •':''),11,'bold',PALETTE.text,1);
+      line.addSpacer(3);line.addSpacer();
+      text(line,l.start,10,'medium',PALETTE.soft);
+      if(i<state.next.length-1)panel.addSpacer(6);
+    }
+    panel.addSpacer();return;
+  }
+  panel.addSpacer();
+  for(let i=0;i<state.next.length;i++){
+    const l=state.next[i],line=row(panel);subjectIcon(line,l.name,13);line.addSpacer(4);
+    text(line,l.name+(l.changed?' *':l.hw?' · ДЗ':''),13,'bold',PALETTE.text,1);line.addSpacer();
+    text(panel,l.room?l.start+' · каб. '+l.room:l.start+' – '+l.end,10,'medium',PALETTE.soft);
     if(i<state.next.length-1)panel.addSpacer(4);
-  });
+  }
   panel.addSpacer();
 }
 function buildWidget(now,family) {
@@ -236,27 +254,28 @@ function buildWidget(now,family) {
   g.colors=[new Color(PALETTE.light),new Color(PALETTE.middle),new Color(PALETTE.dark)];
   g.locations=[0,0.50,1]; g.startPoint=new Point(0,0); g.endPoint=new Point(1,1);
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
-  w.setPadding(9,11,9,11);
+  w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.3',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.4',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
     const width=Device.screenSize().width;
-    const panelWidth=width<=375?114:130;
-    const header=row(w);
+    const panelWidth=width<=375?115:width<=402?126:138;
+    const bodyHeight=width<=375?91:width<=402?98:105;
+    const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.3',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.4',10,'bold',PALETTE.soft);
     header.addSpacer(5);
-    const refresh= row(header);refresh.setPadding(1,3,1,3);
+    const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
-    w.addSpacer(4);
-    const body=w.addStack(); body.layoutHorizontally(); body.topAlignContent();
-    const left=col(body); mainLesson(left,state,false);
-    body.addSpacer(10);
-    following(body,state,panelWidth);
-    w.addSpacer(4); dayFooter(w,state);
+    w.addSpacer(5);
+    const body=w.addStack();body.layoutHorizontally();body.topAlignContent();body.size=new Size(0,bodyHeight);
+    const left=col(body);left.size=new Size(0,bodyHeight);left.spacing=0;mainLesson(left,state,false);
+    body.addSpacer(9);
+    following(body,state,panelWidth,bodyHeight);
+    w.addSpacer();dayFooter(w,state);
     if(family==='large') {
       w.addSpacer(14);
       text(w,DAYS[state.main.date.getDay()].toUpperCase()+' · РАСПИСАНИЕ',11,'bold',PALETTE.soft);
@@ -318,8 +337,8 @@ async function editHomework(){
   const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
   if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
 }
-const RELEASE=8;
-const WHATS_NEW='0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=9;
+const WHATS_NEW='0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -332,7 +351,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.5.3 (API 1)',
+    'Ядро: 0.5.4 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -395,7 +414,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.5.3';
+const OTA_DISPLAY_RELEASE='0.5.4';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -452,7 +471,7 @@ async function checkVersionInMenu(){
 }
 async function menu(){
   while(true){
-    const n=await choose('Rose Schedule 0.5.3',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
+    const n=await choose('Rose Schedule 0.5.4',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -477,9 +496,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.3',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.4',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.3',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.4',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
