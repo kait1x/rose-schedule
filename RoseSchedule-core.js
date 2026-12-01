@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 9
-module.exports = { api: 1, version: 9, run: async function(options = {}) {
-// Rose Schedule 0.5.4 • iOS Scriptable
+// RoseSchedule OTA core, release 10
+module.exports = { api: 1, version: 10, run: async function(options = {}) {
+// Rose Schedule 0.5.5 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -10,11 +10,51 @@ const DEFAULT_TIMES = [
   ['13:55','14:35']
 ];
 const DEFAULT_WEEK = {
-  1: ['Разговоры о важном','Физика','География','Алгебра','Английский','Физкультура','Физика / История'],
-  2: ['Геометрия','Литература','Анализ текста','Физика','Обществознание','Физика','Английский'],
-  3: ['Алгебра','ОБЗР','ТВиС','Русский язык','Русский язык','Физкультура','История'],
-  4: ['Биология','Биохимия','Геометрия','Физика','Геометрия','Литература','Обществознание'],
-  5: ['Алгебра','История','Алгебра','Химия','Литература','Английский','Информатика']
+  "1": [
+    "Разговоры о важном",
+    "Физика (профиль)",
+    "География",
+    "Алгебра",
+    "Английский",
+    "Физкультура",
+    "Физика (профиль)"
+  ],
+  "2": [
+    "Геометрия",
+    "Литература",
+    "Анализ текста",
+    "Физика (профиль)",
+    "Обществознание",
+    "Физика (профиль)",
+    "Английский"
+  ],
+  "3": [
+    "Алгебра",
+    "ОБЗР",
+    "ТВиС",
+    "Русский язык",
+    "Русский язык",
+    "Физкультура",
+    "История (база)"
+  ],
+  "4": [
+    "Биология",
+    "Биохимия",
+    "Геометрия",
+    "Физика (профиль)",
+    "Геометрия",
+    "Литература",
+    "Обществознание"
+  ],
+  "5": [
+    "Алгебра",
+    "История (база)",
+    "Алгебра",
+    "Химия",
+    "Литература",
+    "Английский",
+    "Информатика"
+  ]
 };
 // Кабинетов на скриншотах нет. Можно добавить: 2: {0:'55', 3:'21'}
 // Ключи: день недели (1–5), индекс урока (0–6).
@@ -77,11 +117,11 @@ async function loadData(force=false){
   applyData(data);
 }
 const ICONS = {
-  'Разговоры о важном':'bubble.left.and.bubble.right','Физика':'atom','География':'globe',
+  'Разговоры о важном':'bubble.left.and.bubble.right','Физика':'atom','Физика (профиль)':'atom','География':'globe',
   'Алгебра':'divide','Английский':'character.bubble','Физкультура':'sportscourt',
   'Физика / История':'books.vertical','Геометрия':'triangle','Литература':'book',
   'Анализ текста':'doc.text.magnifyingglass','Обществознание':'scale.3d','ОБЗР':'shield',
-  'ТВиС':'dice','Русский язык':'pencil','История':'building.columns',
+  'ТВиС':'dice','Русский язык':'pencil','История':'building.columns','История (база)':'building.columns',
   'Биология':'leaf','Биохимия':'cross.case','Химия':'testtube.2','Информатика':'desktopcomputer'
 };
 // Native monochrome icons, with a safe fallback on older iOS versions.
@@ -183,7 +223,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   if(small)drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.4',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.5',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent);r.size=new Size(0,14);
@@ -200,7 +240,7 @@ function dayFooter(parent,state){
   }
 }
 function compactSubject(name){
-  const names={'Обществознание':'Общество','Разговоры о важном':'Разговоры','Русский язык':'Русский','Физика / История':'Физика / ист.','Анализ текста':'Анализ текста','Физкультура':'Физ-ра','Информатика':'Информатика'};
+  const names={'Физика (профиль)':'Физика проф.','История (база)':'История баз.','Обществознание':'Общество','Разговоры о важном':'Разговоры','Русский язык':'Русский','Физика / История':'Физика / ист.','Анализ текста':'Анализ текста','Физкультура':'Физ-ра','Информатика':'Информатика'};
   return names[name]||name;
 }
 function following(parent,state,width,height){
@@ -256,7 +296,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.4',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.5',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -266,7 +306,7 @@ function buildWidget(now,family) {
     const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.4',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.5',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -337,8 +377,8 @@ async function editHomework(){
   const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
   if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
 }
-const RELEASE=9;
-const WHATS_NEW='0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=10;
+const WHATS_NEW='0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -351,7 +391,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.5.4 (API 1)',
+    'Ядро: 0.5.5 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -414,7 +454,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.5.4';
+const OTA_DISPLAY_RELEASE='0.5.5';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -471,7 +511,7 @@ async function checkVersionInMenu(){
 }
 async function menu(){
   while(true){
-    const n=await choose('Rose Schedule 0.5.4',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
+    const n=await choose('Rose Schedule 0.5.5',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -496,9 +536,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.4',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.5',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.4',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.5',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
