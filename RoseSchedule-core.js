@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 4
-module.exports = { api: 1, version: 4, run: async function(options = {}) {
-// Rose Schedule 0.4 • iOS Scriptable
+// RoseSchedule OTA core, release 5
+module.exports = { api: 1, version: 5, run: async function(options = {}) {
+// Rose Schedule 0.5 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -44,10 +44,13 @@ function readJSON(path,fallback){
   } catch(e) { return fallback; }
 }
 function saveJSON(path,value){fm.writeString(path,JSON.stringify(value));}
-let settings={theme:'Rose',url:'',alerts:false,local:null,...readJSON(settingsPath,{})};
+let settings={theme:'Rose',url:'',alerts:false,local:null,accent:'',solid:false,liveTimer:true,seenRelease:0,...readJSON(settingsPath,{})};
 const themes={Rose:ROSE,AMOLED:{...ROSE,light:'#242427',middle:'#101012',dark:'#000000',text:'#FFFFFF',soft:'#C6C6CA'},Lavender:{...ROSE,light:'#ABA0CE',middle:'#81729F',dark:'#57456F',text:'#FFFFFF',soft:'#F0E7FF'},Cream:{...ROSE,light:'#D9C6B4',middle:'#B9A08E',dark:'#987B68',text:'#FFFFFF',soft:'#FFF3E6'}};
 if (options.dataURL) settings.url=options.dataURL;
 let PALETTE=themes[settings.theme]||ROSE;
+const hexColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+const accent=()=>hexColor(settings.accent)?settings.accent:PALETTE.text;
+const changedDay=d=>Object.prototype.hasOwnProperty.call(OVERRIDES,dateKey(d));
 let TIMES=DEFAULT_TIMES,WEEK=DEFAULT_WEEK,ROOMS=DEFAULT_ROOMS,OVERRIDES=DEFAULT_OVERRIDES,HOMEWORK={},HOLIDAYS=[];
 const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const subjectList=a=>Array.isArray(a)&&a.length<=12&&a.every(x=>x===null||(typeof x==='string'&&x.length<=150));
@@ -109,7 +112,7 @@ function lessonsOn(d) {
   return subjects.flatMap((name,i) => {
     if (!name || !TIMES[i]) return [];
     const [start,end] = TIMES[i];
-    return [{name, i, start, end, room:(ROOMS[weekday] || {})[i], hw:(HOMEWORK[key]||{})[i], from:atTime(d,start), to:atTime(d,end), date:d}];
+    return [{name, i, start, end, room:(ROOMS[weekday] || {})[i], hw:(HOMEWORK[key]||{})[i], changed:Object.prototype.hasOwnProperty.call(OVERRIDES,key)&&name!==(WEEK[weekday]||[])[i], from:atTime(d,start), to:atTime(d,end), date:d}];
   });
 }
 function getState(now) {
@@ -149,47 +152,84 @@ function drawProgress(parent, state) {
     const dot=r.addStack();
     dot.size=new Size(selected?15:6,6);
     dot.cornerRadius=3;
-    dot.backgroundColor=new Color(PALETTE.text,selected?1:past?0.65:0.25);
+    dot.backgroundColor=new Color(selected?accent():PALETTE.text,selected?1:past?0.65:0.25);
     r.addSpacer(4);
   }
   r.addSpacer();
 }
+// Use WidgetDate rather than periodic JavaScript for the countdown.
+function timerText(parent, target, size, color, now) {
+  if(settings.liveTimer!==false && typeof parent.addDate==='function') {
+    try {
+      const t=parent.addDate(target);
+      t.applyTimerStyle(); t.font=Font.boldSystemFont(size);
+      t.textColor=new Color(color); t.lineLimit=1; t.minimumScaleFactor=0.7;
+      return t;
+    } catch(e) {}
+  }
+  return text(parent, Math.max(0,Math.ceil((target-now)/60000))+' мин',size,'bold',color);
+}
 function mainLesson(parent, state, small) {
   const {main,active,now}=state;
-  text(parent, ({active:'СЕЙЧАС ИДЁТ',break:'ПЕРЕМЕНА',finished:'УРОКИ ЗАКОНЧИЛИСЬ',free:'СВОБОДНЫЙ ДЕНЬ',upcoming:'СЛЕДУЮЩИЙ УРОК'})[state.mode],10,'bold',PALETTE.soft);
-  parent.addSpacer(6);
+  const label=({active:'СЕЙЧАС ИДЁТ',break:'ПЕРЕМЕНА',finished:'УРОКИ ЗАКОНЧИЛИСЬ',free:'СВОБОДНЫЙ ДЕНЬ',upcoming:'СЛЕДУЮЩИЙ УРОК'})[state.mode];
+  text(parent,label,9,'bold',PALETTE.soft);
+  parent.addSpacer(4);
   const line=row(parent);
-  const icon=line.addStack(); icon.size=new Size(35,35); icon.cornerRadius=11;
-  icon.backgroundColor=new Color('#FFFFFF',0.17);
+  const icon=line.addStack(); icon.size=new Size(29,29); icon.cornerRadius=9;
+  icon.backgroundColor=new Color('#FFFFFF',0.15);
   icon.centerAlignContent(); icon.addSpacer();
-  subjectIcon(icon, main.name, 20); icon.addSpacer();
-  line.addSpacer(7);
+  subjectIcon(icon, main.name, 17); icon.addSpacer();
+  line.addSpacer(6);
   const info=col(line);
-  text(info,main.name,small?14:15,'bold',PALETTE.text,2);
-  text(info,(main.room?`каб. ${main.room}`:`Урок ${main.i+1} из ${state.same.length}`)+(main.hw?' · ДЗ':''),10,'medium',PALETTE.soft);
+  text(info,main.name,small?13:14,'bold',PALETTE.text,2);
+  const ordinal=state.same.findIndex(l=>l.i===main.i)+1;
+  text(info,(main.room?'каб. '+main.room:'Урок '+ordinal+' из '+state.same.length)+(main.changed?' · Замена':main.hw?' · ДЗ':''),9,'medium',PALETTE.soft);
   line.addSpacer();
-  parent.addSpacer(7);
-  text(parent,`${main.start} – ${main.end}`,small?22:25,'heavy');
-  const subtitle=active ? `До конца ${state.mins} мин` : state.mode==='break'||(state.mode==='upcoming'&&state.mins<=60)?`До начала ${state.mins} мин`:dayLabel(main.date,now);
-  text(parent,subtitle,12,'bold',PALETTE.soft);
+  parent.addSpacer(4);
+  const counting=active||state.mode==='break'||(state.mode==='upcoming'&&state.mins<=60);
+  if(counting) {
+    timerText(parent,active?main.to:main.from,small?23:25,PALETTE.text,now);
+    text(parent,(active?'До конца · ':'До начала · ')+(active?main.end:main.start),10,'medium',PALETTE.soft);
+  } else {
+    text(parent,main.start+' – '+main.end,small?20:22,'heavy');
+    text(parent,dayLabel(main.date,now),10,'medium',PALETTE.soft);
+  }
   parent.addSpacer();
   if(state.mode==='active'||state.mode==='break'){
     const previous=state.today.filter(l=>l.to<=now).slice(-1)[0];
     const start=active?main.from:previous?previous.to:now;
     const end=active?main.to:main.from;
     const fraction=Math.max(0,Math.min(1,(now-start)/Math.max(1,end-start)));
-    const track=row(parent);track.size=new Size(124,4);track.cornerRadius=2;track.backgroundColor=new Color(PALETTE.text,0.22);
-    if(fraction>0){const fill=track.addStack();fill.size=new Size(Math.max(1,124*fraction),4);fill.cornerRadius=2;fill.backgroundColor=new Color(PALETTE.text,0.9);}track.addSpacer();parent.addSpacer(5);
+    const track=row(parent); track.size=new Size(small?100:118,4); track.cornerRadius=2;
+    track.backgroundColor=new Color(PALETTE.text,0.22);
+    if(fraction>0){const fill=track.addStack();fill.size=new Size(Math.max(1,(small?100:118)*fraction),4);fill.cornerRadius=2;fill.backgroundColor=new Color(accent(),0.95);}
+    track.addSpacer();parent.addSpacer(4);
   }
   drawProgress(parent,state);
+  if(small&&state.same.length){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end,9,'medium',PALETTE.soft);}
+}
+function dayFooter(parent,state){
+  const r=row(parent);
+  const today=state.today;
+  const last=today[today.length-1];
+  if(last&&last.to>state.now){
+    text(r,'Домой в '+last.end,9,'bold',PALETTE.soft);
+    r.addSpacer(5);
+    timerText(r,last.to,9,PALETTE.soft,state.now);
+    r.addSpacer();
+    text(r,'Ост. '+(today.length-state.done),9,'bold',PALETTE.soft);
+  }else{
+    text(r,last?'Все уроки закончились':'Сегодня без уроков',9,'bold',PALETTE.soft);r.addSpacer();
+    if(state.main)text(r,dayLabel(state.main.date,state.now),9,'medium',PALETTE.soft);
+  }
 }
 function following(parent,state,width) {
   const panel=col(parent); panel.size=new Size(width,0);
   panel.cornerRadius=16;
   panel.backgroundColor=new Color(PALETTE.panel,PALETTE.panelOpacity);
-  panel.setPadding(9,10,9,10);
+  panel.setPadding(6,8,6,8);
   text(panel,'ДАЛЬШЕ',10,'bold',PALETTE.soft);
-  panel.addSpacer(5);
+  panel.addSpacer(3);
   if (!state.next.length) {
     panel.addSpacer();
     text(panel,'✦',22,'bold',PALETTE.soft);
@@ -202,40 +242,47 @@ function following(parent,state,width) {
   state.next.forEach((l,i)=>{
     const title=row(panel);
     subjectIcon(title,l.name,12); title.addSpacer(4);
-    text(title,l.name+(l.hw?' · ДЗ':''),12,'bold',PALETTE.text,1);
+    text(title,l.name+(l.changed?' *':l.hw?' · ДЗ':''),11,'bold',PALETTE.text,1);
     title.addSpacer();
     text(panel,l.room?`${l.start} · каб. ${l.room}`:`${l.start} – ${l.end}`,10,'medium',PALETTE.soft);
-    if(i<state.next.length-1)panel.addSpacer(6);
+    if(i<state.next.length-1)panel.addSpacer(4);
   });
   panel.addSpacer();
 }
 function buildWidget(now,family) {
   const state=getState(now), w=new ListWidget();
+  try { w.url='scriptable:///run?scriptName='+encodeURIComponent(Script.name())+'&view=week'; } catch(e) {}
   if(family.startsWith('accessory')){
     w.addAccessoryWidgetBackground=family!=='accessoryInline';w.setPadding(3,5,3,5);
-    if(!state.main){text(w,'Нет уроков',13);return w;}
+    if(!state.main){text(w,'Нет уроков',13);w.refreshAfterDate=new Date(now.getTime()+15*60000);return w;}
     const m=state.main;const label=state.active?'Сейчас':state.mode==='break'?'Перемена':dayLabel(m.date,now);
     if(family==='accessoryInline')text(w,`${m.name} · ${state.active?m.end:m.start}`,12);
     else if(family==='accessoryCircular'){w.addSpacer();const a=text(w,state.active?m.end:m.start,15,'bold');a.centerAlignText();const b=text(w,state.active?'Конец':'Начало',9);b.centerAlignText();w.addSpacer();}
-    else{ text(w,label.toUpperCase(),9,'bold');text(w,m.name,15,'bold');text(w,`${m.start} – ${m.end}`,12); }
+    else{ text(w,label.toUpperCase(),9,'bold');text(w,m.name,15,'bold'); if(state.active||state.mode==='break')timerText(w,state.active?m.to:m.from,12,PALETTE.text,now);else text(w,`${m.start} – ${m.end}`,12); }
     w.refreshAfterDate=new Date(Math.min(now.getTime()+5*60000,state.active?m.to.getTime():m.from.getTime()));return w;
   }
   const g=new LinearGradient();
   g.colors=[new Color(PALETTE.light),new Color(PALETTE.middle),new Color(PALETTE.dark)];
   g.locations=[0,0.50,1]; g.startPoint=new Point(0,0); g.endPoint=new Point(1,1);
-  w.backgroundGradient=g;
-  w.setPadding(11,14,11,14);
+  if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
+  w.setPadding(9,12,9,12);
   if (!state.main) {
     w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer();
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
     const width=Device.screenSize().width;
-    const panelWidth=width<=375?119:132;
+    const panelWidth=width<=375?115:128;
+    const header=row(w);
+    text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),9,'bold',PALETTE.soft);
+    header.addSpacer();
+    text(header,changedDay(now)?'ИЗМЕНЕНИЯ':state.done+' / '+state.today.length,9,'bold',PALETTE.soft);
+    w.addSpacer(4);
     const body=w.addStack(); body.layoutHorizontally(); body.topAlignContent();
     const left=col(body); mainLesson(left,state,false);
     body.addSpacer(10);
     following(body,state,panelWidth);
+    w.addSpacer(4); dayFooter(w,state);
     if(family==='large') {
       w.addSpacer(14);
       text(w,DAYS[state.main.date.getDay()].toUpperCase()+' · РАСПИСАНИЕ',11,'bold',PALETTE.soft);
@@ -243,7 +290,7 @@ function buildWidget(now,family) {
       for(const l of state.same){
         const line=row(w);
         text(line,`${l.i+1}`,11,'bold',PALETTE.soft); line.addSpacer(8);
-        subjectIcon(line,l.name,14); line.addSpacer(5); text(line,l.name,13,'medium'); line.addSpacer();
+        subjectIcon(line,l.name,14); line.addSpacer(5); text(line,l.name+(l.changed?' · Замена':''),13,'medium'); line.addSpacer();
         text(line,l.start,12,'bold',PALETTE.soft);
         w.addSpacer(5);
       }
@@ -297,9 +344,81 @@ async function editHomework(){
   const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
   if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
 }
+const RELEASE=5;
+const WHATS_NEW='0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+function stamp(ms){
+  if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
+  const d=new Date(ms);
+  return dateKey(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+async function diagnostics(){
+  const p=fm.joinPath(fm.joinPath(fm.documentsDirectory(),'RoseSchedule-OTA'),'state.json');
+  const ota=readJSON(p,{});
+  const cached=readJSON(cachePath,{});
+  const validCache=cached.url===settings.url&&!!settings.url;
+  const lines=[
+    'Ядро: 0.5.0 (API 1)',
+    'OTA: '+(ota.source?'подключено':'не настроено'),
+    'Активная версия загрузчика: '+(ota.active||'встроенная'),
+    'Последняя попытка проверки OTA: '+stamp(ota.checked),
+    'Резервная версия: '+(ota.previous||'встроенная'),
+    'Расписание: '+syncStatus,
+    'Последнее успешное получение JSON: '+stamp(validCache?cached.at:0),
+    'Источник: '+(ota.source||settings.url||'локально')
+  ];
+  await info('Диагностика',lines.join('\n'));
+}
+async function appearance(){
+  const n=await choose('Оформление','Системную тонировку и прозрачность контролирует iOS.',[
+    'Цвет акцента: '+(settings.accent||'по теме'),
+    'Фон: '+(settings.solid?'однотонный':'градиент'),
+    'Живой таймер: '+(settings.liveTimer===false?'выкл.':'вкл.')
+  ]);
+  if(n===0){
+    const val=await input('Акцент','#RRGGBB или пусто для цвета темы',settings.accent||'');
+    if(val===null)return;
+    const v=val.trim();
+    if(v&&!hexColor(v)){await info('Цвет','Укажи шесть шестнадцатеричных цифр после #.');return;}
+    settings.accent=v;
+  }else if(n===1)settings.solid=!settings.solid;
+  else if(n===2)settings.liveTimer=settings.liveTimer===false;
+  else return;
+  saveSettings();
+}
+function weekStart(now,offset){
+  return dayAt(now,-((now.getDay()+6)%7)+7*offset);
+}
+async function showWeek(offset=0){
+  const now=new Date(),start=weekStart(now,offset);
+  const table=new UITable();table.showSeparators=true;
+  const heading=new UITableRow();heading.isHeader=true;heading.addText(offset?'Следующая неделя':'Текущая неделя',dateKey(start)+' — '+dateKey(dayAt(start,6)));heading.height=58;table.addRow(heading);
+  for(let i=0;i<7;i++){
+    const d=dayAt(start,i), key=dateKey(d), ls=lessonsOn(d);
+    const head=new UITableRow();head.isHeader=true;head.height=46;
+    const canceled=HOLIDAYS.includes(key)&&!changedDay(d);
+    head.addText(DAYS[d.getDay()]+' · '+pad(d.getDate())+'.'+pad(d.getMonth()+1),changedDay(d)?'Изменённое расписание':canceled?'Каникулы':ls.length?'Уроков: '+ls.length:'Выходной');
+    table.addRow(head);
+    if(!ls.length){const rr=new UITableRow();rr.addText(changedDay(d)?'Уроки отменены':'Нет занятий');table.addRow(rr);continue;}
+    const baseline=WEEK[d.getDay()]||[];
+    for(let j=0;j<TIMES.length;j++){
+      const l=ls.find(x=>x.i===j);
+      if(!l){
+        if(changedDay(d)&&baseline[j]){
+          const rr=new UITableRow();rr.addText((j+1)+'. '+baseline[j],'Отменён · '+TIMES[j][0]);table.addRow(rr);
+        }
+        continue;
+      }
+      const rr=new UITableRow();rr.height=50;
+      const title=(j+1)+'. '+l.name;
+      const sub=l.start+' – '+l.end+(l.changed?' · Замена':'')+(l.room?' · каб. '+l.room:'')+(l.hw?' · ДЗ':'')+(l.from<=now&&now<l.to?' · Сейчас':'');
+      rr.addText(title,sub);table.addRow(rr);
+    }
+  }
+  await table.present();
+}
 async function menu(){
   while(true){
-    const n=await choose('Rose Schedule 0.4',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON']);
+    const n=await choose('Rose Schedule 0.5',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -310,6 +429,10 @@ async function menu(){
       if(n===4)await editDay();if(n===5)await editOverride();if(n===6){const d=await choose('Домашние задания','',['Посмотреть ближайшие','Редактировать']);if(d===1)await editHomework();if(d===0){let lines=[];for(let i=0;i<7;i++)for(const l of lessonsOn(dayAt(new Date(),i)))if(l.hw)lines.push(dateKey(l.date)+' · '+l.name+'\n'+l.hw);await info('Домашние задания',lines.join('\n\n')||'Нет заданий');}}
       if(n===7){settings.alerts=!settings.alerts;saveSettings();const count=await planAlerts();await info('Уведомления',settings.alerts?`Запланировано: ${count}. Виджет попытается автоматически продлевать уведомления.`:'Отключены');}
       if(n===8){Pasteboard.copyString(JSON.stringify({times:TIMES,week:WEEK,rooms:ROOMS,overrides:OVERRIDES,homework:HOMEWORK,holidays:HOLIDAYS},null,2));await info('JSON','Скопирован в буфер обмена.');}
+      if(n===9){const week=await choose('Расписание','',['Текущая неделя','Следующая неделя']);if(week>=0)await showWeek(week);}
+      if(n===10)await appearance();
+      if(n===11)await info('Что нового',WHATS_NEW);
+      if(n===12)await diagnostics();
     }catch(e){await info('Ошибка',String(e));}
   }
 }
@@ -326,6 +449,13 @@ if(config.runsInWidget){
       }
     }catch(e){console.log('Notification sync: '+e);}
   }
-}else await menu();
+}else {
+  const weekTap=typeof args!=='undefined'&&args.queryParameters&&args.queryParameters.view==='week';
+  if(weekTap)await showWeek(0);
+  else {
+    if(settings.seenRelease!==RELEASE){await info('Rose Schedule обновлён',WHATS_NEW);settings.seenRelease=RELEASE;saveSettings();}
+    await menu();
+  }
+}
 
 }};
