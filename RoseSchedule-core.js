@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 10
-module.exports = { api: 1, version: 10, run: async function(options = {}) {
-// Rose Schedule 0.5.5 • iOS Scriptable
+// RoseSchedule OTA core, release 11
+module.exports = { api: 1, version: 11, run: async function(options = {}) {
+// Rose Schedule 0.5.6 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -125,7 +125,7 @@ const ICONS = {
   'Биология':'leaf','Биохимия':'cross.case','Химия':'testtube.2','Информатика':'desktopcomputer'
 };
 // Native monochrome icons, with a safe fallback on older iOS versions.
-function subjectIcon(stack, name, size) {
+function subjectIcon(stack, name, size, tint=PALETTE.text) {
   for (const candidate of [ICONS[name] || 'book', 'book']) {
     try {
       const symbol = SFSymbol.named(candidate);
@@ -133,7 +133,7 @@ function subjectIcon(stack, name, size) {
       symbol.applyFont(Font.mediumSystemFont(size));
       const image = stack.addImage(symbol.image);
       image.imageSize = new Size(size, size);
-      image.tintColor = new Color(PALETTE.text);
+      image.tintColor = new Color(tint);
       image.applyFittingContentMode();
       return;
     } catch (e) {}
@@ -223,7 +223,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   if(small)drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.5',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.6',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent);r.size=new Size(0,14);
@@ -281,14 +281,44 @@ function following(parent,state,width,height){
 function buildWidget(now,family) {
   const state=getState(now), w=new ListWidget();
   try { w.url=family==='small'?refreshURL(family):'scriptable:///run?scriptName='+encodeURIComponent(Script.name())+'&view=week'; } catch(e) {}
+
   if(family.startsWith('accessory')){
-    w.addAccessoryWidgetBackground=family!=='accessoryInline';w.setPadding(3,5,3,5);
-    if(!state.main){text(w,'Нет уроков',13);w.refreshAfterDate=new Date(now.getTime()+15*60000);return w;}
-    const m=state.main;const label=state.active?'Сейчас':state.mode==='break'?'Перемена':dayLabel(m.date,now);
-    if(family==='accessoryInline')text(w,`${m.name} · ${state.active?m.end:m.start}`,12);
-    else if(family==='accessoryCircular'){w.addSpacer();const a=text(w,state.active?m.end:m.start,15,'bold');a.centerAlignText();const b=text(w,state.active?'Конец':'Начало',9);b.centerAlignText();w.addSpacer();}
-    else{ text(w,label.toUpperCase(),9,'bold');text(w,m.name,15,'bold'); text(w,`${m.start} – ${m.end}`,12); }
-    w.refreshAfterDate=new Date(Math.min(now.getTime()+5*60000,state.active?m.to.getTime():m.from.getTime()));return w;
+    // Keep the rectangular system background OFF: it can render as a sharp rectangle.
+    // The rounded inner stack supplies a lightweight adaptive monochrome card.
+    w.addAccessoryWidgetBackground=family==='accessoryCircular';
+    w.setPadding(0,0,0,0);
+    const m=state.main;
+    const label=!m?'СВОБОДНО':state.active?'СЕЙЧАС':state.mode==='break'?'ПЕРЕМЕНА':dayLabel(m.date,now).toUpperCase();
+    const ink='#FFFFFF';
+    const lockText=(stack,value,size,weight='medium')=>text(stack,value,size,weight,ink,1);
+    if(family==='accessoryInline'){
+      lockText(w,m?compactSubject(m.name)+' · '+(state.active?m.end:m.start):'Нет уроков',12);
+    }else if(family==='accessoryCircular'){
+      w.setPadding(2,2,2,2);w.addSpacer();
+      const a=lockText(w,m?(state.active?m.end:m.start):'—',15,'bold');a.centerAlignText();
+      const b=lockText(w,m?(state.active?'Конец':'Начало'):'Свободно',9);b.centerAlignText();
+      w.addSpacer();
+    }else{
+      w.setPadding(1,2,1,2);
+      w.addSpacer();
+      const card=row(w);card.cornerRadius=12;
+      card.backgroundColor=new Color(ink,0.16);card.setPadding(5,6,5,6);
+      if(m){
+        const tile=row(card);tile.size=new Size(25,29);tile.cornerRadius=8;
+        tile.backgroundColor=new Color(ink,0.14);
+        tile.addSpacer();subjectIcon(tile,m.name,16,ink);tile.addSpacer();
+        card.addSpacer(5);
+      }
+      const info=col(card);info.spacing=1;
+      lockText(info,label,9,'bold');
+      lockText(info,m?compactSubject(m.name):'Нет уроков',14,'bold');
+      lockText(info,m?m.start+'–'+m.end:'Ближайшие дни свободны',10,'medium');
+      card.addSpacer();
+      w.addSpacer();
+    }
+    const nextRefresh=m?(state.active?m.to.getTime():m.from.getTime()):now.getTime()+15*60000;
+    w.refreshAfterDate=new Date(Math.min(now.getTime()+5*60000,nextRefresh));
+    return w;
   }
   const g=new LinearGradient();
   g.colors=[new Color(PALETTE.light),new Color(PALETTE.middle),new Color(PALETTE.dark)];
@@ -296,7 +326,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.5',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.6',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -306,7 +336,7 @@ function buildWidget(now,family) {
     const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.5',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.6',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -377,8 +407,8 @@ async function editHomework(){
   const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
   if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
 }
-const RELEASE=10;
-const WHATS_NEW='0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=11;
+const WHATS_NEW='0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -391,7 +421,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.5.5 (API 1)',
+    'Ядро: 0.5.6 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -454,7 +484,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.5.5';
+const OTA_DISPLAY_RELEASE='0.5.6';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -511,7 +541,7 @@ async function checkVersionInMenu(){
 }
 async function menu(){
   while(true){
-    const n=await choose('Rose Schedule 0.5.5',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
+    const n=await choose('Rose Schedule 0.5.6',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -536,9 +566,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.5',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.6',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.5',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.6',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
