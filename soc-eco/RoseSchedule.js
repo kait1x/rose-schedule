@@ -1,7 +1,7 @@
 // Rose Schedule OTA — install once. Only trust your own publisher.
 // Optional: fill in the raw GitHub manifest URL before distributing.
 const DEFAULT_MANIFEST = "https://raw.githubusercontent.com/kait1x/rose-schedule/main/soc-eco/manifest.json";
-const BUILTIN_VERSION = 12;
+const BUILTIN_VERSION = 13;
 const fs = FileManager.local();
 const root = fs.joinPath(fs.documentsDirectory(), 'RoseSchedule-social-OTA');
 if (!fs.fileExists(root)) fs.createDirectory(root, true);
@@ -77,7 +77,7 @@ async function launch(){
 }
 
 async function builtin(options = {}) {
-// Rose Schedule 0.5.7 • iOS Scriptable
+// Rose Schedule 0.5.8 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -300,7 +300,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   if(small)drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.7',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.8',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent);r.size=new Size(0,14);
@@ -372,24 +372,24 @@ function buildWidget(now,family) {
       lockText(w,m?compactSubject(m.name)+' · '+(state.active?m.end:m.start):'Нет уроков',12);
     }else if(family==='accessoryCircular'){
       w.setPadding(2,2,2,2);w.addSpacer();
-      const a=lockText(w,m?(state.active?m.end:m.start):'—',15,'bold');a.centerAlignText();
-      const b=lockText(w,m?(state.active?'Конец':'Начало'):'Свободно',9);b.centerAlignText();
+      const a=lockText(w,m?(state.active?m.end:m.start):'—',17,'bold');a.centerAlignText();
+      const b=lockText(w,m?(state.active?'Конец':'Начало'):'Свободно',10);b.centerAlignText();
       w.addSpacer();
     }else{
-      w.setPadding(1,2,1,2);
+      w.setPadding(0,0,0,0);w.spacing=0;
       w.addSpacer();
-      const card=row(w);card.cornerRadius=12;
-      card.backgroundColor=new Color(ink,0.16);card.setPadding(5,6,5,6);
+      const card=row(w);card.cornerRadius=12;card.spacing=0;
+      card.backgroundColor=new Color(ink,0.16);card.setPadding(4,5,4,5);
       if(m){
-        const tile=row(card);tile.size=new Size(25,29);tile.cornerRadius=8;
+        const tile=row(card);tile.size=new Size(31,35);tile.cornerRadius=8;
         tile.backgroundColor=new Color(ink,0.14);
-        tile.addSpacer();subjectIcon(tile,m.name,16,ink);tile.addSpacer();
-        card.addSpacer(5);
+        tile.addSpacer();subjectIcon(tile,m.name,21,ink);tile.addSpacer();
+        card.addSpacer(4);
       }
       const info=col(card);info.spacing=1;
-      lockText(info,label,9,'bold');
-      lockText(info,m?compactSubject(m.name):'Нет уроков',14,'bold');
-      lockText(info,m?m.start+'–'+m.end:'Ближайшие дни свободны',10,'medium');
+      lockText(info,label,10,'bold');
+      lockText(info,m?compactSubject(m.name):'Нет уроков',17,'bold');
+      lockText(info,m?m.start+'–'+m.end:'Свободные дни',12,'medium');
       card.addSpacer();
       w.addSpacer();
     }
@@ -403,7 +403,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.7',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.8',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -413,7 +413,7 @@ function buildWidget(now,family) {
     const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.7',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.8',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -484,8 +484,8 @@ async function editHomework(){
   const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
   if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
 }
-const RELEASE=12;
-const WHATS_NEW='0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание соц-эко\n\nИстория — профильная, физика — базовая. Отдельный источник расписания и обновлений.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=13;
+const WHATS_NEW='0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание соц-эко\n\nИстория — профильная, физика — базовая. Отдельный источник расписания и обновлений.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -498,7 +498,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.5.7 (API 1)',
+    'Ядро: 0.5.8 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -561,7 +561,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.5.7';
+const OTA_DISPLAY_RELEASE='0.5.8';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -644,7 +644,7 @@ async function menu(){
 
 async function advancedMenu(){
   while(true){
-    const n=await choose('Rose Schedule · Соц-эко 0.5.7',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
+    const n=await choose('Rose Schedule · Соц-эко 0.5.8',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -669,9 +669,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.7',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.8',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.7',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.8',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
