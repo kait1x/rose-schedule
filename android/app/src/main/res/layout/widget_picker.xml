@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/rose_surface"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        style="@style/Widget.Rose.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_picker_date"
+        android:textColor="#55414A"
+        android:textSize="12sp" />
+
+    <TextView
+        style="@style/Widget.Rose.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/rose_chip"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:text="@string/widget_picker_status"
+        android:textColor="#4C3340"
+        android:textSize="12sp" />
+
+    <TextView
+        style="@style/Widget.Rose.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="@string/widget_picker_subject"
+        android:textColor="#2A151D"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        style="@style/Widget.Rose.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:fontFeatureSettings="tnum"
+        android:text="@string/widget_picker_time"
+        android:textColor="#9A2A53"
+        android:textSize="16sp" />
+</LinearLayout>

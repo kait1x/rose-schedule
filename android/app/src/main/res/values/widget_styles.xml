@@ -1,0 +1,11 @@
+<resources>
+    <style name="Widget.Rose.Text" parent="">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="Widget.Rose.Label" parent="Widget.Rose.Text">
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>
