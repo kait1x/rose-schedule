@@ -87,13 +87,15 @@ header{height:66px;padding:0 0 16px}
 .showcase .native{max-width:450px}
 .install{max-width:1100px}
 .install-links{display:flex;gap:14px;margin-bottom:16px}
+:root[data-platform=android] .actions a:first-child{background:transparent;color:#fff4f5;border-color:#aa8797}
+:root[data-platform=android] .actions a:last-child{background:#ffd5e1;color:#32202a;border-color:transparent}
 @media(max-width:850px){
   header{height:52px;padding-bottom:12px}
   .hero{min-height:0;padding:clamp(170px,54vw,290px) 20px 24px;border-radius:20px;align-items:flex-end}
   .headline{width:100%}
   .headline h1{font-size:clamp(57px,15vw,108px);margin-bottom:12px}
   .headline p{max-width:290px;font-size:15px;margin:12px 0 16px}
-  .actions a{padding:9px 13px;font-size:13px}
+  .actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;font-size:13px}
   .rose-stage{inset:0 0 auto;height:clamp(195px,61vw,330px)}
   .rose-stage .glass{width:100%;mask-image:radial-gradient(ellipse 52% 56% at 50% 49%,#000 58%,transparent 99%)}
   .rose-orbit{width:min(80%,460px)}
@@ -114,7 +116,7 @@ header{height:66px;padding:0 0 16px}
 <div class="rose-stage" aria-hidden="true"><div class="rose-orbit"></div><img class="glass" src="rose-glass.webp" alt="" fetchpriority="high"></div>
 <div class="headline"><h1>Rose<br><i>Schedule</i></h1>
 <p>Твой учебный день на главном экране телефона.</p>
-<nav class="actions" aria-label="Установка"><a href="#studio">Попробовать виджет ↓</a><a href="#install">Установка ↓</a></nav></div></section>
+<nav class="actions" aria-label="Установка"><a href="#iphone">Для iPhone ↓</a><a href="#android">Скачать APK ↓</a></nav></div></section>
 <section class="studio" id="studio" aria-label="Интерактивный пример расписания">
 <div class="showcase"><div class="switch" aria-label="Платформа виджета"><button aria-pressed="true" data-os="ios">iOS</button><button aria-pressed="false" data-os="android">Android</button></div>
 <div class="native" data-os="ios" aria-live="polite">
@@ -174,6 +176,15 @@ const prev = document.querySelector('#prev');
 const next = document.querySelector('#next');
 const weekdays = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const widget = document.querySelector('.native');
+const isAndroid = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Android';
+if (isAndroid) {
+  document.documentElement.dataset.platform = 'android';
+  widget.dataset.os = 'android';
+  document.querySelector('#iphone').before(document.querySelector('#android'));
+}
+document.querySelectorAll('.switch button').forEach(button => {
+  button.setAttribute('aria-pressed', String(button.dataset.os === widget.dataset.os));
+});
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const subjectIcons = {Физика:'atom',История:'history',Обществознание:'history',География:'globe',Геометрия:'triangle',Английский:'chat','Разговоры о важном':'chat',Алгебра:'math','Русский язык':'pencil','Анализ текста':'pencil',Биология:'leaf',Химия:'lab',Биохимия:'lab',Информатика:'screen',ОБЗР:'shield',ТВиС:'dice',Физкультура:'sport'};
 document.querySelectorAll('.switch button').forEach(button => button.onclick = () => {
