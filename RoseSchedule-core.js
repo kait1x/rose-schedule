@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 3
-module.exports = { api: 1, version: 3, run: async function(options = {}) {
-// Rose Schedule 0.3 • iOS Scriptable
+// RoseSchedule OTA core, release 4
+module.exports = { api: 1, version: 4, run: async function(options = {}) {
+// Rose Schedule 0.4 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -74,13 +74,29 @@ async function loadData(force=false){
   applyData(data);
 }
 const ICONS = {
-  'Разговоры о важном':'💬','Физика':'⚛️','География':'🌍',
-  'Алгебра':'➗','Английский':'🇬🇧','Физкультура':'🏐',
-  'Физика / История':'📚','Геометрия':'📐','Литература':'📖',
-  'Анализ текста':'📝','Обществознание':'⚖️','ОБЗР':'🛡️',
-  'ТВиС':'🎲','Русский язык':'✍️','История':'🏛️',
-  'Биология':'🌿','Биохимия':'🧬','Химия':'🧪','Информатика':'💻'
+  'Разговоры о важном':'bubble.left.and.bubble.right','Физика':'atom','География':'globe',
+  'Алгебра':'divide','Английский':'character.bubble','Физкультура':'sportscourt',
+  'Физика / История':'books.vertical','Геометрия':'triangle','Литература':'book',
+  'Анализ текста':'doc.text.magnifyingglass','Обществознание':'scale.3d','ОБЗР':'shield',
+  'ТВиС':'dice','Русский язык':'pencil','История':'building.columns',
+  'Биология':'leaf','Биохимия':'cross.case','Химия':'testtube.2','Информатика':'desktopcomputer'
 };
+// Native monochrome icons, with a safe fallback on older iOS versions.
+function subjectIcon(stack, name, size) {
+  for (const candidate of [ICONS[name] || 'book', 'book']) {
+    try {
+      const symbol = SFSymbol.named(candidate);
+      if (!symbol || !symbol.image) continue;
+      symbol.applyFont(Font.mediumSystemFont(size));
+      const image = stack.addImage(symbol.image);
+      image.imageSize = new Size(size, size);
+      image.tintColor = new Color(PALETTE.text);
+      image.applyFittingContentMode();
+      return;
+    } catch (e) {}
+  }
+  text(stack, '·', size, 'bold');
+}
 const DAYS = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const SHORT_DAYS = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const pad = n => String(n).padStart(2,'0');
@@ -146,7 +162,7 @@ function mainLesson(parent, state, small) {
   const icon=line.addStack(); icon.size=new Size(35,35); icon.cornerRadius=11;
   icon.backgroundColor=new Color('#FFFFFF',0.17);
   icon.centerAlignContent(); icon.addSpacer();
-  text(icon, ICONS[main.name] || '📚',19); icon.addSpacer();
+  subjectIcon(icon, main.name, 20); icon.addSpacer();
   line.addSpacer(7);
   const info=col(line);
   text(info,main.name,small?14:15,'bold',PALETTE.text,2);
@@ -185,7 +201,7 @@ function following(parent,state,width) {
   }
   state.next.forEach((l,i)=>{
     const title=row(panel);
-    text(title,ICONS[l.name]||'📚',11); title.addSpacer(4);
+    subjectIcon(title,l.name,12); title.addSpacer(4);
     text(title,l.name+(l.hw?' · ДЗ':''),12,'bold',PALETTE.text,1);
     title.addSpacer();
     text(panel,l.room?`${l.start} · каб. ${l.room}`:`${l.start} – ${l.end}`,10,'medium',PALETTE.soft);
@@ -199,7 +215,7 @@ function buildWidget(now,family) {
     w.addAccessoryWidgetBackground=family!=='accessoryInline';w.setPadding(3,5,3,5);
     if(!state.main){text(w,'Нет уроков',13);return w;}
     const m=state.main;const label=state.active?'Сейчас':state.mode==='break'?'Перемена':dayLabel(m.date,now);
-    if(family==='accessoryInline')text(w,`${ICONS[m.name]||'📚'} ${m.name} · ${state.active?m.end:m.start}`,12);
+    if(family==='accessoryInline')text(w,`${m.name} · ${state.active?m.end:m.start}`,12);
     else if(family==='accessoryCircular'){w.addSpacer();const a=text(w,state.active?m.end:m.start,15,'bold');a.centerAlignText();const b=text(w,state.active?'Конец':'Начало',9);b.centerAlignText();w.addSpacer();}
     else{ text(w,label.toUpperCase(),9,'bold');text(w,m.name,15,'bold');text(w,`${m.start} – ${m.end}`,12); }
     w.refreshAfterDate=new Date(Math.min(now.getTime()+5*60000,state.active?m.to.getTime():m.from.getTime()));return w;
@@ -227,7 +243,7 @@ function buildWidget(now,family) {
       for(const l of state.same){
         const line=row(w);
         text(line,`${l.i+1}`,11,'bold',PALETTE.soft); line.addSpacer(8);
-        text(line,`${ICONS[l.name]||'📚'}  ${l.name}`,13,'medium'); line.addSpacer();
+        subjectIcon(line,l.name,14); line.addSpacer(5); text(line,l.name,13,'medium'); line.addSpacer();
         text(line,l.start,12,'bold',PALETTE.soft);
         w.addSpacer(5);
       }
@@ -283,7 +299,7 @@ async function editHomework(){
 }
 async function menu(){
   while(true){
-    const n=await choose('Rose Schedule 0.3',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON']);
+    const n=await choose('Rose Schedule 0.4',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
