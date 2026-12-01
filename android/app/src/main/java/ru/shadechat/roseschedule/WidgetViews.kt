@@ -85,11 +85,15 @@ object WidgetViews {
         val onSecondaryContainer = dynamic?.onSecondaryContainer?.let { it.toArgb() } ?: palette.onSecondaryContainer
         val timeColor = appearance.accent.takeIf { it.isNotEmpty() && validAccent(it) }
             ?.let(Color::parseColor)?.takeIf { ColorUtils.calculateContrast(it, surface) >= 4.5 } ?: primary
-        val scale = min(context.resources.configuration.fontScale.coerceAtLeast(1f), when {
+        // Launchers often report a slightly larger height than they draw, so keep a margin.
+        val contentHeight = (height - if (short) 62f else 74f) * 0.92f
+        val preferredScale = min(context.resources.configuration.fontScale.coerceAtLeast(1f), when {
             short -> 1f
             height < 185 -> 1.06f
             else -> 1.20f
         })
+        val scale = generateSequence(preferredScale) { it - 0.05f }.takeWhile { it >= 0.8f }
+            .firstOrNull { mainHeight(it, short) <= contentHeight } ?: 0.8f
         val remote = RemoteViews(context.packageName, if (short) R.layout.widget_short else R.layout.widget)
 
         fun RemoteViews.label(id: Int, value: String, size: Float, color: Int = text) {
@@ -146,7 +150,7 @@ object WidgetViews {
         ).joinToString(". "))
 
         val lesson = state.main
-        val list = if (compact) emptyList() else state.following
+        val list = if (compact) emptyList() else state.following.take(panelRows(scale, short, height, contentHeight))
         val hasPanel = list.isNotEmpty()
         val displayDate = lesson?.date ?: state.date
         val baseDateHeader = displayDate.widgetHeader(compact)
@@ -197,7 +201,8 @@ object WidgetViews {
             }
             val words = lesson.name.split(' ').filter(String::isNotBlank)
             val longestWord = words.maxOfOrNull(titlePaint::measureText)?.div(100f) ?: 0f
-            remote.setInt(R.id.subject, "setMaxLines", if (short || words.size <= 1) 1 else 2)
+            val twoLines = !short && words.size > 1 && mainHeight(scale, false) + line(titleSize, scale) <= contentHeight
+            remote.setInt(R.id.subject, "setMaxLines", if (twoLines) 2 else 1)
             val fittingTitleSize = if (longestWord > 0) min(titleSize, (titleWidth / (longestWord * scale)).coerceAtLeast(16f))
                 else titleSize
             remote.label(R.id.subject, lesson.name, fittingTitleSize)
@@ -237,6 +242,24 @@ object WidgetViews {
             }
         }
         return remote
+    }
+
+    // Text line height with includeFontPadding=false is about 1.2× the font size.
+    private fun line(size: Float, scale: Float) = size * scale * 1.2f
+
+    // Estimated height of the main column (chip, subject with detail, bell) in dp, mirroring widget.xml / widget_short.xml.
+    private fun mainHeight(scale: Float, short: Boolean): Float = if (short) {
+        line(10.5f, scale) + 4f + 3f + maxOf(32f, line(18f, scale) + 2f + line(10.5f, scale)) + 3f + line(13.5f, scale)
+    } else {
+        line(11.5f, scale) + 6f + 8f + maxOf(40f, line(23f, scale) + 2f + line(12f, scale)) + 8f + line(16.5f, scale)
+    }
+
+    // How many "Дальше" rows fit in the panel without clipping.
+    private fun panelRows(scale: Float, short: Boolean, height: Float, contentHeight: Float): Int {
+        val overhead = if (short) 12f + 2f + line(12f, scale) else 20f + 4f + line(13.5f, scale)
+        val padding = if (short) 2 else if (height < 185) 3 else 5
+        val row = line(if (short) 11f else 13f, scale) + 2 * padding + 1f
+        return ((contentHeight - overhead) / row).toInt().coerceIn(0, 3)
     }
 
     private fun dp(context: Context, value: Int) = (value * context.resources.displayMetrics.density + 0.5f).toInt()
