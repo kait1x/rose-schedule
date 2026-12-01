@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 7
-module.exports = { api: 1, version: 7, run: async function(options = {}) {
-// Rose Schedule 0.5.2 • iOS Scriptable
+// RoseSchedule OTA core, release 8
+module.exports = { api: 1, version: 8, run: async function(options = {}) {
+// Rose Schedule 0.5.3 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -183,7 +183,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.2',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.3',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent); const today=state.today;const last=today[today.length-1];
@@ -238,7 +238,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(9,11,9,11);
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.2',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.3',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -247,7 +247,7 @@ function buildWidget(now,family) {
     const header=row(w);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.2',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.3',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(1,3,1,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -318,8 +318,8 @@ async function editHomework(){
   const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
   if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
 }
-const RELEASE=7;
-const WHATS_NEW='0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=8;
+const WHATS_NEW='0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -332,7 +332,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.5.2 (API 1)',
+    'Ядро: 0.5.3 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -395,9 +395,64 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
+const OTA_DISPLAY_RELEASE='0.5.3';
+async function otaRequest(url){
+  const r=new Request(url);r.timeoutInterval=8;
+  const body=await r.loadString();
+  if(r.response&&r.response.statusCode!==200)throw Error('HTTP '+r.response.statusCode);
+  return body;
+}
+async function checkVersionInMenu(){
+  const root=fm.joinPath(fm.documentsDirectory(),'RoseSchedule-OTA');
+  const statePath=fm.joinPath(root,'state.json');
+  const s=readJSON(statePath,{});
+  const source=s.source;
+  if(typeof source!=='string'||!/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.\/-]+\/manifest\.json$/.test(source)||source.includes('/../')||source.includes('/./')){
+    await info('Автообновления отключены','Установленная версия: '+OTA_DISPLAY_RELEASE+'\nПодключи доверенный источник через меню загрузчика.');
+    return false;
+  }
+  const manifest=JSON.parse(await otaRequest(source+'?t='+Date.now()));
+  if(!manifest||manifest.api!==1||!Number.isSafeInteger(manifest.version)||manifest.version<1||manifest.version>1000000)throw Error('Некорректный манифест OTA');
+  const available=typeof manifest.release==='string'&&/^\d+\.\d+\.\d+$/.test(manifest.release)?manifest.release:'сборка '+manifest.version;
+  const details='Установлено: '+OTA_DISPLAY_RELEASE+'\nДоступно: '+available;
+  if(manifest.version<=RELEASE){
+    await info('У тебя актуальная версия',details);
+    return false;
+  }
+  if(await choose('Доступно обновление',details,['Скачать и установить'])!==0)return false;
+  const fresh=readJSON(statePath,{});
+  if(fresh.source!==source)throw Error('Источник изменился. Повтори проверку.');
+  if(Number.isSafeInteger(fresh.active)&&fresh.active>manifest.version)throw Error('Уже сохранена более новая версия.');
+  const path=fm.joinPath(root,'core-'+manifest.version+'.js');
+  const verify=()=>{
+    const mod=importModule(path);
+    if(!mod||mod.api!==1||mod.version!==manifest.version||typeof mod.run!=='function')throw Error('Несовместимый модуль');
+  };
+  if(fresh.active===manifest.version&&fm.fileExists(path)){
+    verify();
+  }else{
+    const code=await otaRequest(source.slice(0,-'manifest.json'.length)+'RoseSchedule-core.js?v='+manifest.version+'&t='+Date.now());
+    if(typeof code!=='string'||code.length<100||code.length>400000)throw Error('Некорректный размер обновления');
+    const before=readJSON(statePath,{});
+    if(before.source!==source||(Number.isSafeInteger(before.active)&&before.active>manifest.version))throw Error('Настройки OTA изменились. Повтори проверку.');
+    const existed=fm.fileExists(path);
+    const old=existed?fm.readString(path):null;
+    try{
+      fm.writeString(path,code);
+      verify();
+      const previous=Number.isSafeInteger(before.active)&&before.active>0&&before.active<manifest.version?before.active:(Number.isSafeInteger(before.previous)&&before.previous<manifest.version?before.previous:0);
+      saveJSON(statePath,{...before,active:manifest.version,previous,checked:Date.now()});
+    }catch(e){
+      try{if(existed&&typeof old==='string')fm.writeString(path,old);else if(fm.fileExists(path))fm.remove(path);}catch(ignore){}
+      throw e;
+    }
+  }
+  await info('Обновление установлено','Версия '+available+' сохранена. Запусти Rose Schedule ещё раз, чтобы открыть новую версию. Виджет подхватит её при следующем запуске iOS.');
+  return true;
+}
 async function menu(){
   while(true){
-    const n=await choose('Rose Schedule 0.5.2',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA']);
+    const n=await choose('Rose Schedule 0.5.3',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -412,6 +467,7 @@ async function menu(){
       if(n===10)await appearance();
       if(n===11)await info('Что нового',WHATS_NEW);
       if(n===12)await diagnostics();
+      if(n===13&&await checkVersionInMenu())return;
     }catch(e){await info('Ошибка',String(e));}
   }
 }
@@ -421,9 +477,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.2',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.3',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.2',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.3',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
