@@ -16,15 +16,7 @@
 .profile-title h3{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.3px}
 .profile-meta{font-size:12px;color:var(--muted);margin:0 0 12px}
 .profile-tag{font-size:10px;font-weight:700;letter-spacing:.5px;white-space:nowrap;color:#42664e;background:#e6f0e7;border-radius:20px;padding:3px 8px}
-.profile.locked{background:#f0ecee;min-height:145px;border-color:#e0d9dc;isolation:isolate}
-.profile.locked .locked-body{opacity:.55}
-.profile.locked .button{background:#d7cfd3;color:#665962;opacity:1;cursor:not-allowed}
-.tape{position:absolute;z-index:2;pointer-events:none;left:-18%;width:136%;height:28px;display:flex;align-items:center;justify-content:center;gap:14px;background:repeating-linear-gradient(135deg,#fbd34d 0 14px,#f6c43e 14px 28px);color:#322810;border-top:1px solid #d5a92a;border-bottom:1px solid #d5a92a;font-size:11px;font-weight:850;letter-spacing:1.8px;white-space:nowrap;box-shadow:0 2px 6px #30200018;overflow:hidden}
-.tape.a{top:43%;transform:rotate(-12deg)}
-.tape.b{top:60%;transform:rotate(9deg)}
-.tape span{padding:0 8px}
-@media(max-width:350px){.profile-title{flex-wrap:wrap}.profile-title h3{font-size:16px}.tape{font-size:10px;letter-spacing:1px}}
-</style>
+@media(max-width:350px){.profile-title{flex-wrap:wrap}.profile-title h3{font-size:16px}</style>
 </head>
 <body><main>
 <div class="brand">ROSE / SCHOOL</div>
@@ -45,56 +37,60 @@
   <article class="profile active">
     <div class="profile-title"><h3>Физмат</h3><span class="profile-tag">ДОСТУПНО</span></div>
     <p class="profile-meta">Физико-математический профиль</p>
-    <button class="button" id="copy" disabled>Загрузка кода…</button>
-    <p id="status" class="status" role="status" aria-live="polite">Подключаемся к Rose Schedule.</p>
+    <button class="button" id="copy-physics" disabled>Загрузка кода…</button>
+    <p id="status-physics" class="status" role="status" aria-live="polite">Загрузка установщика…</p>
+    <p class="profile-meta">Название скрипта: <b>Rose Schedule</b></p>
+    <details id="fallback-physics"><summary>Не получается скопировать?</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><p class="muted">Выдели весь код или <a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">открой файл на GitHub</a>.</p></details>
   </article>
-  <article class="profile locked" aria-label="Социально-экономический профиль — скоро, пока недоступен">
-    <div class="locked-body">
-      <div class="profile-title"><h3>Соц-эко</h3></div>
-      <p class="profile-meta">Социально-экономический профиль</p>
-      <button class="button" disabled aria-disabled="true">Скопировать код</button>
-    </div>
-    <div class="tape a" aria-hidden="true"><span>СКОРО</span> ◆ <span>COMING SOON</span> ◆ <span>СКОРО</span></div>
-    <div class="tape b" aria-hidden="true"><span>COMING SOON</span> ◆ <span>СКОРО</span> ◆ <span>COMING SOON</span></div>
+  <article class="profile active">
+    <div class="profile-title"><h3>Соц-эко</h3><span class="profile-tag">ДОСТУПНО</span></div>
+    <p class="profile-meta">Социально-экономический профиль</p>
+    <button class="button" id="copy-social" disabled>Загрузка кода…</button>
+    <p id="status-social" class="status" role="status" aria-live="polite">Загрузка установщика…</p>
+    <p class="profile-meta">Название скрипта: <b>Rose Schedule Соц-эко</b></p>
+    <details id="fallback-social"><summary>Не получается скопировать?</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><p class="muted">Выдели весь код или <a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">открой файл на GitHub</a>.</p></details>
   </article>
 </div>
 <a class="button secondary" href="scriptable:///">Открыть Scriptable</a>
-<ol class="steps"><li>Нажми <b>+</b> в Scriptable.</li><li>Вставь скопированный код.</li><li>Назови скрипт <b>Rose Schedule</b> и нажми ▶.</li></ol>
-<details id="fallback"><summary>Не получается скопировать?</summary><textarea id="code" readonly aria-label="Код Rose Schedule" spellcheck="false"></textarea><p class="muted">Выдели весь код вручную или <a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">открой файл на GitHub</a> и используй кнопку копирования.</p></details>
+<ol class="steps"><li>Нажми <b>+</b> в Scriptable.</li><li>Вставь скопированный код.</li><li>Назови скрипт как указано в карточке профиля и нажми ▶.</li></ol>
+
 </section>
-<section class="card"><h2>3. Добавь виджет</h2><ol class="steps"><li>Удерживай пустое место на домашнем экране.</li><li>Добавь средний виджет <b>Scriptable</b>.</li><li>Удерживай виджет, нажми «Изменить виджет» и выбери <b>Rose Schedule</b>.</li></ol></section>
+<section class="card"><h2>3. Добавь виджет</h2><ol class="steps"><li>Удерживай пустое место на домашнем экране.</li><li>Добавь средний виджет <b>Scriptable</b>.</li><li>Удерживай виджет, нажми «Изменить виджет» и выбери скрипт своего профиля.</li></ol></section>
 <p class="muted">Обновления приходят из репозитория автора автоматически. Устанавливай скрипт только если доверяешь автору: он может обновлять его код. iOS сама выбирает время перерисовки виджетов.</p>
 <footer><a href="https://github.com/kait1x/rose-schedule">GitHub · исходный код</a></footer>
 </main>
 <script>
 const RAW='https://raw.githubusercontent.com/kait1x/rose-schedule/main/';
-const button=document.getElementById('copy'),status=document.getElementById('status'),box=document.getElementById('code'),fallback=document.getElementById('fallback');
-let code='';
-function say(message,kind=''){status.textContent=message;status.className='status '+kind}
-async function load(){
-  button.disabled=true;button.textContent='Загрузка кода…';
-  let last;
-  for(const url of [RAW+'RoseSchedule.js?install='+Date.now(),'./RoseSchedule.js?install='+Date.now()]){
-    try{
-      const response=await fetch(url,{cache:'no-store'});
-      if(!response.ok)throw Error('HTTP '+response.status);
-      const body=await response.text();
-      if(body.length<100||!body.includes('Rose Schedule OTA')||!body.includes(RAW+'manifest.json'))throw Error('Некорректный установщик');
-      code=body;box.value=code;button.textContent='Скопировать код · Физмат';button.disabled=false;
-      say('Расписание физмата. Автообновления уже настроены.');return;
-    }catch(error){last=error}
+function setup(id,name,folder){
+  const button=document.getElementById('copy-'+id),status=document.getElementById('status-'+id),box=document.getElementById('code-'+id),fallback=document.getElementById('fallback-'+id);
+  let code='';
+  function say(message,kind=''){status.textContent=message;status.className='status '+kind}
+  async function load(){
+    button.disabled=true;button.textContent='Загрузка кода…';
+    for(const url of [RAW+folder+'RoseSchedule.js?install='+Date.now(),'./'+folder+'RoseSchedule.js?install='+Date.now()]){
+      try{
+        const response=await fetch(url,{cache:'no-store'});
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const body=await response.text();
+        if(body.length<100||!body.includes('Rose Schedule OTA')||!body.includes(RAW+folder+'manifest.json'))throw Error('Неверный профиль');
+        code=body;box.value=code;button.textContent='Скопировать код · '+name;button.disabled=false;
+        say('Автообновления уже настроены.');return;
+      }catch(error){}
+    }
+    say('Не удалось загрузить код. Повтори попытку или открой файл на GitHub.','err');
+    button.textContent='Повторить загрузку';button.disabled=false;fallback.open=true;
   }
-  say('Не удалось загрузить код. Повтори попытку или открой файл на GitHub.','err');
-  button.textContent='Повторить загрузку';button.disabled=false;fallback.open=true;
+  function selectCode(){fallback.open=true;box.focus();box.select();box.setSelectionRange(0,box.value.length)}
+  button.addEventListener('click',async()=>{
+    if(!code){await load();return}
+    let copied=false;
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code);copied=true}}catch(e){}
+    if(!copied){selectCode();try{copied=document.execCommand('copy')}catch(e){}}
+    if(copied){button.textContent='Код скопирован ✓';say('Открой Scriptable и вставь код.','ok')}
+    else{selectCode();say('Выдели код и нажми «Копировать».','err')}
+  });
+  return load();
 }
-function legacyCopy(){fallback.open=true;box.focus();box.select();box.setSelectionRange(0,box.value.length);try{return document.execCommand('copy')}catch(e){return false}}
-button.addEventListener('click',async()=>{
-  if(!code){await load();return}
-  let copied=false;
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code);copied=true}}catch(e){}
-  if(!copied)copied=legacyCopy();
-  if(copied){button.textContent='Код скопирован ✓';say('Теперь открой Scriptable и вставь код.','ok')}
-  else{fallback.open=true;box.focus();box.select();box.setSelectionRange(0,box.value.length);say('Выдели код и нажми «Копировать».','err')}
-});
-load();
+setup('physics','Физмат','');
+setup('social','Соц-эко','soc-eco/');
 </script></body></html>
