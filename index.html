@@ -28,16 +28,16 @@ h1{font:normal clamp(68px,8.5vw,118px)/.86 Georgia,serif;letter-spacing:-.065em;
 .install{max-width:830px;margin:48px auto}.install>h2{font:normal clamp(34px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-2px}.card{background:#fffdfc}.profile-list{grid-template-columns:repeat(2,minmax(0,1fr))}.profile{min-width:0}.profile-tag{display:none}.button:hover,.actions a:hover{filter:brightness(.93)}.card:target{outline:2px solid #b06786;outline-offset:3px}
 @media(max-width:720px){.hero{align-content:start;padding:32px 24px 175px;min-height:530px}.preview{right:18px;bottom:18px;width:min(78%,325px)}.hero p{max-width:255px}.profile-list{grid-template-columns:1fr}.install{margin:28px auto}.hero h1{font-size:72px}}
 
-body{background:#f6f2ef}.hero{background:#190f18;min-height:clamp(470px,43vw,600px);padding:clamp(30px,5vw,74px);border-radius:8px;align-content:center}.glass{position:absolute;inset:0 0 0 auto;width:72%;height:100%;object-fit:cover;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 22%);animation:reveal 1.4s ease-out both}
+body{background:#f6f2ef}.hero{background:#190f18;min-height:clamp(470px,43vw,600px);padding:clamp(30px,5vw,74px);border-radius:8px;align-content:center}.glass{position:absolute;inset:0 0 0 auto;width:72%;height:100%;object-fit:cover;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 22%);animation:reveal 1.4s ease-out backwards}
 @keyframes reveal{from{transform:scale(1.05);opacity:.2}to{transform:scale(1);opacity:1}}
 .headline{position:relative;width:fit-content}.headline h1{font-size:clamp(78px,9vw,138px);font-weight:400}.headline p{max-width:260px;margin:26px 0 18px}.studio{margin-top:12px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:1fr 1.2fr;gap:26px;background:#edd8df;border-radius:8px;align-items:center}.studio h2{font:normal clamp(27px,3vw,42px)/1 Georgia,serif;letter-spacing:-.05em;margin-bottom:18px}.studio label{display:inline-grid;gap:4px;color:#664558;font-size:12px;margin:0 8px 8px 0}.studio select{font:600 14px system-ui;color:#442638;background:#fff9fb;border:1px solid #c9aeb9;border-radius:10px;padding:8px}.instrument{background:linear-gradient(115deg,#492635,#733d57);border-radius:22px;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px;min-height:132px}.instrument small{color:#ffd2e0;letter-spacing:.1em;text-transform:uppercase}.instrument strong{display:block;font:600 clamp(19px,2.2vw,32px)/1.12 system-ui;letter-spacing:-.045em;margin:7px 0}.instrument span{font-variant-numeric:tabular-nums;color:#ffdfeb}.arrows{display:flex;gap:5px}.arrows button{width:42px;height:42px;border-radius:50%;border:1px solid #d5adbf;background:transparent;color:white;font-size:20px;cursor:pointer}.arrows button:disabled{opacity:.35}.install{max-width:900px}.install>h2{font-style:italic}.card{border-radius:15px}
 @media(max-width:720px){.hero{align-content:end;min-height:560px;padding:26px 22px}.glass{width:100%;height:65%;inset:0 0 auto;object-position:center;mask-image:linear-gradient(#000 65%,transparent)}.headline h1{font-size:76px}.headline p{margin:14px 0}.studio{grid-template-columns:1fr;gap:8px}.instrument{padding:16px}.studio h2{margin-bottom:12px}.studio label{margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){.glass{animation:none}}
 
-.hero{min-height:570px;align-content:start}.headline{margin-top:24px}.glass{translate:var(--shift,0px) 0;transition:translate .5s ease-out;object-position:50% 34%}.showcase{position:absolute;right:4%;bottom:6%;width:clamp(330px,37%,410px);display:grid;justify-items:center;gap:12px;animation:arrive .85s ease-out both}
+.hero{min-height:570px;align-content:start}.headline{margin-top:24px}.glass{translate:var(--shift,0px) 0;transition:translate .5s ease-out;object-position:50% 34%}.showcase{position:absolute;right:4%;bottom:6%;width:clamp(330px,37%,410px);display:grid;justify-items:center;gap:12px;animation:arrive .85s ease-out backwards}
 @keyframes arrive{from{opacity:0;transform:translateY(24px) rotate(2deg)}to{opacity:1;transform:none}}
 .switch{display:flex;padding:4px;background:#23131de8;border:1px solid #ffffff55;border-radius:28px;box-shadow:0 6px 20px #21121c38}.switch button{border:0;background:transparent;color:#fff4f7;border-radius:22px;padding:7px 20px;font:600 14px system-ui;cursor:pointer;transition:background .22s,color .22s}.switch button[aria-pressed=true]{background:#fff1f6;color:#55203a}
-.native{width:100%;padding:12px 14px;border-radius:23px;background:linear-gradient(130deg,#b98998,#a46e80 50%,#875365);color:#fff8fa;box-shadow:0 16px 40px #19071155;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.native small{display:block;font-size:10px}.whead,.wfoot,.wsubject,#wrows div{display:flex;align-items:center;gap:6px}.whead{font-size:10px;text-transform:uppercase}.whead span:first-child,.wfoot span:first-child{margin-right:auto}.sync{font-size:17px}.wbody{display:grid;grid-template-columns:1.13fr 1fr;gap:10px;margin:6px 0}.mode,.following>b{text-transform:uppercase;font-size:10px}.wsubject{margin:5px 0}.wsubject svg{width:29px;height:29px;padding:5px;background:#ffffff24;border-radius:9px;flex-shrink:0}.wsubject b{font-size:16px;line-height:1.05}.native strong{display:block;font-size:32px;line-height:1.1}.following{background:#ffffff24;border-radius:13px;padding:8px}.following[hidden]{display:none}#wrows div{justify-content:space-between;font-size:11px;margin-top:6px}#wrows time{font-weight:500}.wfoot{justify-content:space-between;font-size:10px}.wfoot span:first-child{margin:0}#wdots{display:flex;align-items:center;gap:3px}#wdots i{width:4px;height:4px;border-radius:3px;background:currentColor;opacity:.25}#wdots .current{width:11px;opacity:1}#wdots .past{opacity:.65}
+.native{width:100%;padding:12px 14px;border-radius:23px;background:linear-gradient(130deg,#b98998,#a46e80 50%,#875365);color:#fff8fa;box-shadow:0 16px 40px #19071155;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.native small[hidden]{display:none}.native small{display:block;font-size:10px}.whead,.wfoot,.wsubject,#wrows div{display:flex;align-items:center;gap:6px}.whead{font-size:10px;text-transform:uppercase}.whead span:first-child,.wfoot span:first-child{margin-right:auto}.sync{font-size:17px}.wbody{display:grid;grid-template-columns:1.13fr 1fr;gap:10px;margin:6px 0}.mode,.following>b{text-transform:uppercase;font-size:10px}.wsubject{margin:5px 0}.wsubject svg{width:29px;height:29px;padding:5px;background:#ffffff24;border-radius:9px;flex-shrink:0}.wsubject b{font-size:16px;line-height:1.05}.native strong{display:block;font-size:32px;line-height:1.1}.following{background:#ffffff24;border-radius:13px;padding:8px}.following[hidden]{display:none}#wrows div{justify-content:space-between;font-size:11px;margin-top:6px}#wrows time{font-weight:500}.wfoot{justify-content:space-between;font-size:10px}.wfoot span:first-child{margin:0}#wdots{display:flex;align-items:center;gap:3px}#wdots i{width:4px;height:4px;border-radius:3px;background:currentColor;opacity:.25}#wdots .current{width:11px;opacity:1}#wdots .past{opacity:.65}
 .native[data-os=android]{color:#2a151d;background:#f4e7ec;border-radius:28px;padding:16px;font-family:Roboto,"Segoe UI",sans-serif}.native[data-os=android] .whead{text-transform:none;font-size:12px}.native[data-os=android] .sync,.native[data-os=android] .wsubject svg{background:#ffd9e5;color:#641832;border-radius:50%;padding:5px}.native[data-os=android] .sync{width:28px;text-align:center}.native[data-os=android] .mode,.native[data-os=android] #wmeta{display:inline-block;background:#eedce4;border-radius:12px;padding:3px 8px;text-transform:none}.native[data-os=android] .following{background:#eedce4}.native[data-os=android] .following>b{text-transform:none;font-size:13px}.native[data-os=android] #wrows div+div{border-top:1px solid #4c33401c;padding-top:4px}.native[data-os=android] .wfoot,.native[data-os=android] .until{display:none}.native[data-os=android] strong{font-size:17px;color:#9a2a53;margin-top:8px}.studio{grid-template-columns:1fr auto}.studio-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.studio-controls h2{margin:0 auto 0 0;font-size:30px}.arrows button{color:#51273c;border-color:#967282}.actions a{transition:transform .2s}.actions a:hover{transform:translateY(-3px)}
 @media(max-width:720px){.hero{align-content:start;min-height:0;padding:24px 12px 16px}.headline{margin:0 10px}.headline h1{font-size:66px}.glass{height:100%;width:100%;object-position:60% 20%;opacity:.76;mask-image:linear-gradient(120deg,transparent 1%,#000 60%)}.headline p{max-width:190px;text-shadow:0 1px 5px #180a13}.showcase{position:relative;right:auto;bottom:auto;width:min(100%,390px);margin:38px auto 0;gap:8px}.studio-controls{gap:4px}.studio-controls h2{width:100%;font-size:24px}.studio{padding:14px;gap:6px}.arrows{align-self:end}.arrows button{width:36px;height:36px}.native{padding:10px}.wbody{gap:6px}.following{padding:6px}}
 @media(prefers-reduced-motion:reduce){.showcase,.glass{animation:none}.glass,.actions a,.switch button{transition:none}}
@@ -119,6 +119,18 @@ header{height:66px;padding:0 0 16px}
 .native{touch-action:pan-y pinch-zoom}
 .showcase .arrows{align-self:auto;align-items:center}
 #demo-position{min-width:45px;text-align:center;color:#64364e;font-size:13px;font-variant-numeric:tabular-nums}
+
+.day-clock{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;
+  padding:15px 18px;border:1px solid #ead3dc;border-radius:15px;background:#fcf1f5;color:#62364e}
+.day-clock label{font-size:14px;font-weight:650}.day-clock output{font-variant-numeric:tabular-nums;font-weight:750}
+.day-clock input{grid-column:1/-1;width:100%;margin:0;min-height:44px;accent-color:#93345e;cursor:ew-resize}
+.clock-bounds{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px}
+.studio{grid-template-areas:"preview controls" "clock controls";row-gap:12px}
+.studio .showcase{grid-area:preview;align-self:stretch}
+.studio-controls{grid-area:controls}.day-clock{grid-area:clock}
+.studio .showcase{transform:translateY(var(--widget-rise,0px)) scale(var(--widget-scale,1))}
+.rose-stage .glass{scale:var(--rose-scale,1);opacity:var(--rose-opacity,1)}
+@media(max-width:850px){.day-clock{padding:10px 12px}.studio .showcase{overflow:hidden}}
 </style>
 </head>
 <body><main>
@@ -140,6 +152,11 @@ header{height:66px;padding:0 0 16px}
 <aside class="following"><b>Дальше</b><div id="wrows"></div></aside></div>
 <div class="wfoot"><span id="whome"></span><span id="wdots"></span><span id="wleft"></span></div></div>
 <div class="arrows"><button type="button" id="prev" aria-label="Предыдущий урок">←</button><output id="demo-position" aria-label="Номер урока"></output><button type="button" id="next" aria-label="Следующий урок">→</button></div></div>
+<div class="day-clock">
+<label for="demo-clock">Время в примере</label><output id="demo-clock-value" for="demo-clock"></output>
+<input id="demo-clock" type="range" step="1">
+<div class="clock-bounds"><span id="clock-start"></span><span id="clock-end"></span></div>
+</div>
 <div class="studio-controls"><h2>Расписание в виджете</h2>
 <label>Профиль <select id="demo-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
 <label>День <select id="demo-day"></select></label>
@@ -279,6 +296,42 @@ if (!reduced.matches) {
   document.querySelectorAll('.install .card').forEach(card=>observer.observe(card));
 }
 let lesson = 1;
+let simulatedMinute = null;
+let previousScene = '';
+const clock = document.querySelector('#demo-clock');
+const toMinute = time => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+const formatMinute = minute => [Math.floor(minute / 60),minute % 60].map(value => String(value).padStart(2,'0')).join(':');
+function selectLesson(index) {
+  lesson = index;
+  simulatedMinute = null;
+  renderLesson();
+}
+clock.addEventListener('input', () => {
+  simulatedMinute = Number(clock.value);
+  const {times, week} = schedules[profile.value];
+  const index = times.slice(0,week[day.value].length).findIndex(([,end]) => simulatedMinute < toMinute(end));
+  lesson = index === -1 ? week[day.value].length - 1 : index;
+  renderLesson();
+});
+
+const showcase = document.querySelector('.showcase');
+if (!reduced.matches) {
+  let frame = 0;
+  const animateScroll = () => {
+    frame = 0;
+    const roseProgress = Math.max(0,Math.min(1,-stage.getBoundingClientRect().top / stage.clientHeight));
+    stage.style.setProperty('--rose-scale',String(1 - roseProgress*.2));
+    stage.style.setProperty('--rose-opacity',String(1 - roseProgress*.45));
+    const visible = Math.max(0,Math.min(1,(innerHeight - showcase.getBoundingClientRect().top) / (innerHeight*.38)));
+    showcase.style.setProperty('--widget-rise',(1-visible)*24+'px');
+    showcase.style.setProperty('--widget-scale',String(.94 + visible*.06));
+  };
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(animateScroll); },{passive:true});
+  animateScroll();
+}
 const lessonList = document.querySelector('.lesson-list');
 function renderDay() {
   const {times, week} = schedules[profile.value];
@@ -291,7 +344,7 @@ function renderDay() {
     time.textContent = times[index][0];
     subject.textContent = name;
     button.append(time, subject);
-    button.onclick = () => { lesson = index; renderLesson(); };
+    button.onclick = () => selectLesson(index);
     row.append(button);
     return row;
   }));
@@ -303,21 +356,37 @@ function renderLesson() {
   const android = widget.dataset.os === 'android';
   const date = new Date(2026, 10, 29 + Number(day.value), 12);
   const title = lessons[lesson];
-  const end = schedule.times[lesson][1];
+  const [start,end] = schedule.times[lesson];
+  const first = toMinute(schedule.times[0][0]);
+  const last = toMinute(schedule.times[lessons.length-1][1]);
+  const minute = simulatedMinute ?? toMinute(start);
+  const finished = minute >= last;
+  const between = minute < toMinute(start);
+  clock.min = first;
+  clock.max = last;
+  clock.value = minute;
+  clock.setAttribute('aria-valuetext',formatMinute(minute));
   const put = (id, value) => document.getElementById(id).textContent = value;
   const weekday = weekdays[Number(day.value)-1];
   const dateText = date.toLocaleDateString('ru',android ? {day:'numeric', month:'short'} : {day:'2-digit', month:'2-digit'});
   put('wdate', weekday + (android ? ', ' : ' · ') + dateText);
   put('wmeta', android ? profile.selectedOptions[0].text : lesson+' / '+lessons.length+' · 0.5.8');
   put('lesson-count', 'Урок '+(lesson+1)+' из '+lessons.length);
-  put('lesson-name', title);
-  put('lesson-time', (android ? '◷ До ' : '') + end);
-  put('whome','Домой в '+schedule.times[lessons.length-1][1]);
-  put('wleft','Ост. '+(lessons.length-lesson));
+  const mode = finished ? 'Уроки закончились' : between ? 'Перемена' : 'Сейчас идёт';
+  document.querySelector('.mode').textContent = mode;
+  document.querySelector('.until').textContent = between ? 'Начало урока' : 'Конец урока';
+  document.querySelector('.until').hidden = finished;
+  put('lesson-name', finished ? 'До завтра' : title);
+  put('lesson-time', finished ? formatMinute(last) : between ? (android ? '◷ С ' : '') + start : (android ? '◷ До ' : '') + end);
+  put('demo-clock-value',formatMinute(minute));
+  put('clock-start',formatMinute(first));
+  put('clock-end',formatMinute(last));
+  put('whome',finished ? 'Все уроки закончились' : 'Домой в '+formatMinute(last));
+  put('wleft',finished ? '' : 'Ост. '+(lessons.length-lesson));
   const dots = document.getElementById('wdots');
   dots.replaceChildren(...lessons.map((_,i) => {
     const dot = document.createElement('i');
-    dot.className = i === lesson ? 'current' : i < lesson ? 'past' : '';
+    dot.className = i === lesson && !finished ? 'current' : i < lesson || finished ? 'past' : '';
     return dot;
   }));
   document.querySelector('#wicon').setAttribute('href','#ic-'+(subjectIcons[title.split(' (')[0]] || 'book'));
@@ -336,7 +405,9 @@ function renderLesson() {
     rows.append(row);
   });
   if (!following.length) rows.textContent = 'Последний урок · Дальше отдых';
-  if (!reduced.matches) rows.animate([{opacity:.3,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:280});
+  const scene = [profile.value,day.value,lesson,mode,android].join('/');
+  if (!reduced.matches && scene !== previousScene) rows.animate([{opacity:.3,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:280});
+  previousScene = scene;
   lessonList.querySelectorAll('button').forEach((button, index) => {
     if (lesson === index) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
@@ -354,16 +425,16 @@ function setDays() {
   if ([...day.options].some(option => option.value === selected)) day.value = selected;
   renderDay();
 }
-prev.onclick = () => { lesson--; renderLesson(); };
-next.onclick = () => { lesson++; renderLesson(); };
-day.onchange = () => { lesson = 0; renderDay(); };
-profile.onchange = () => { lesson = 0; setDays(); };
+prev.onclick = () => selectLesson(lesson-1);
+next.onclick = () => selectLesson(lesson+1);
+day.onchange = () => { lesson = 0; simulatedMinute = null; renderDay(); };
+profile.onchange = () => { lesson = 0; simulatedMinute = null; setDays(); };
 setDays();
 for (const [key, folder] of Object.entries({physics:'',social:'soc-eco/'})) {
   fetch('./' + folder + 'RoseSchedule-data.json').then(response => response.json()).then(data => {
     if (!Array.isArray(data.times) || !data.week) return;
     schedules[key] = data;
-    if (profile.value === key) {lesson = Math.min(lesson, (data.week[day.value]?.length || 1)-1); setDays();}
+    if (profile.value === key) {lesson = Math.min(lesson, (data.week[day.value]?.length || 1)-1); simulatedMinute = null; setDays();}
   }).catch(() => {});
 }
 </script>
