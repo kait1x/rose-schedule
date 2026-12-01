@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5e9ed">
+<title>Rose Schedule — установка</title>
+<style>
+:root{color-scheme:light;--bg:#f5e9ed;--ink:#472d39;--muted:#806675;--rose:#956478;--card:#fff9fb;--border:#e9d8df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:440px;margin:auto;padding:max(32px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}h1{font-size:34px;letter-spacing:-1.6px;line-height:1.05;margin:14px 0 8px}p{margin:0 0 14px}.muted{color:var(--muted);font-size:14px}.brand{font-size:11px;font-weight:750;letter-spacing:1.9px;color:var(--rose)}.preview{margin:22px 0;background:#a67385;color:#fff;border-radius:26px;padding:17px;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;min-height:145px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.7px;color:#ffe1ed}.subject{font-size:18px;font-weight:700;margin:5px 0}.time{font-size:33px;letter-spacing:-1px;font-weight:750;line-height:1.1}.next{background:#ffffff21;padding:12px;border-radius:16px}.next div{font-weight:650;margin-top:8px}.next small,.preview small{font-size:11px;color:#ffe9f0}.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:19px;margin:12px 0}.button{border:0;border-radius:16px;padding:15px 16px;width:100%;display:block;text-align:center;text-decoration:none;background:var(--rose);color:white;font:inherit;font-weight:700;cursor:pointer;min-height:52px}.button.secondary{background:#efdee5;color:var(--ink);margin-top:9px}.button:disabled{opacity:.55;cursor:default}.button:focus-visible,a:focus-visible{outline:3px solid #502e40;outline-offset:3px}.steps{padding-left:22px;margin:12px 0 0}.steps li{padding-left:3px;margin:0 0 11px}.steps li:last-child{margin-bottom:0}h2{font-size:18px;margin:0 0 10px}.status{font-size:13px;margin:10px 0 0;color:var(--muted);min-height:20px}.status.ok{color:#42664e}.status.err{color:#9e3949}a{color:var(--rose)}textarea{width:100%;font:12px monospace;border:1px solid var(--border);border-radius:10px;padding:8px;height:120px;margin:12px 0 0;background:white;color:#33232a}footer{text-align:center;font-size:12px;color:var(--muted);margin:22px 0 0}details summary{cursor:pointer;font-size:14px;font-weight:600}
+</style>
+</head>
+<body><main>
+<div class="brand">ROSE / SCHOOL</div>
+<h1>Rose Schedule</h1>
+<p class="muted">Расписание на рабочем столе iPhone. Установи один раз — дальше виджет обновляется сам.</p>
+<div class="preview" aria-label="Пример оформления виджета">
+<div><div class="eyebrow">СЕЙЧАС ИДЁТ</div><div class="subject">Физика</div><div class="time">13:45</div><small>Конец урока · пример</small></div>
+<div class="next"><span class="eyebrow">ДАЛЬШЕ</span><div>Английский</div><small>13:55–14:35</small></div>
+</div>
+<section class="card">
+<h2>1. Установи Scriptable</h2>
+<a class="button secondary" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a>
+</section>
+<section class="card">
+<h2>2. Скопируй готовый код</h2>
+<button class="button" id="copy" disabled>Загрузка кода…</button>
+<p id="status" class="status" role="status" aria-live="polite">Подключаемся к Rose Schedule.</p>
+<a class="button secondary" href="scriptable:///">Открыть Scriptable</a>
+<ol class="steps"><li>Нажми <b>+</b> в Scriptable.</li><li>Вставь скопированный код.</li><li>Назови скрипт <b>Rose Schedule</b> и нажми ▶.</li></ol>
+<details id="fallback"><summary>Не получается скопировать?</summary><textarea id="code" readonly aria-label="Код Rose Schedule" spellcheck="false"></textarea><p class="muted">Выдели весь код вручную или <a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">открой файл на GitHub</a> и используй кнопку копирования.</p></details>
+</section>
+<section class="card"><h2>3. Добавь виджет</h2><ol class="steps"><li>Удерживай пустое место на домашнем экране.</li><li>Добавь средний виджет <b>Scriptable</b>.</li><li>Удерживай виджет, нажми «Изменить виджет» и выбери <b>Rose Schedule</b>.</li></ol></section>
+<p class="muted">Обновления приходят из репозитория автора автоматически. Устанавливай скрипт только если доверяешь автору: он может обновлять его код. iOS сама выбирает время перерисовки виджетов.</p>
+<footer><a href="https://github.com/kait1x/rose-schedule">GitHub · исходный код</a></footer>
+</main>
+<script>
+const RAW='https://raw.githubusercontent.com/kait1x/rose-schedule/main/';
+const button=document.getElementById('copy'),status=document.getElementById('status'),box=document.getElementById('code'),fallback=document.getElementById('fallback');
+let code='';
+function say(message,kind=''){status.textContent=message;status.className='status '+kind}
+async function load(){
+  button.disabled=true;button.textContent='Загрузка кода…';
+  let last;
+  for(const url of [RAW+'RoseSchedule.js?install='+Date.now(),'./RoseSchedule.js?install='+Date.now()]){
+    try{
+      const response=await fetch(url,{cache:'no-store'});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const body=await response.text();
+      if(body.length<100||!body.includes('Rose Schedule OTA')||!body.includes(RAW+'manifest.json'))throw Error('Некорректный установщик');
+      code=body;box.value=code;button.textContent='Скопировать код';button.disabled=false;
+      say('Готово. Адрес автообновлений уже встроен.');return;
+    }catch(error){last=error}
+  }
+  say('Не удалось загрузить код. Повтори попытку или открой файл на GitHub.','err');
+  button.textContent='Повторить загрузку';button.disabled=false;fallback.open=true;
+}
+function legacyCopy(){fallback.open=true;box.focus();box.select();box.setSelectionRange(0,box.value.length);try{return document.execCommand('copy')}catch(e){return false}}
+button.addEventListener('click',async()=>{
+  if(!code){await load();return}
+  let copied=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code);copied=true}}catch(e){}
+  if(!copied)copied=legacyCopy();
+  if(copied){button.textContent='Код скопирован ✓';say('Теперь открой Scriptable и вставь код.','ok')}
+  else{fallback.open=true;box.focus();box.select();box.setSelectionRange(0,box.value.length);say('Выдели код и нажми «Копировать».','err')}
+});
+load();
+</script></body></html>
