@@ -27,18 +27,28 @@ h1{font:normal clamp(68px,8.5vw,118px)/.86 Georgia,serif;letter-spacing:-.065em;
 .preview{position:absolute;right:5%;bottom:8%;width:32%;min-width:250px;min-height:115px;margin:0;background:#49293bdc;backdrop-filter:blur(16px);border:1px solid #e6c6d469;box-shadow:0 15px 44px #140b1740}
 .install{max-width:830px;margin:48px auto}.install>h2{font:normal clamp(34px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-2px}.card{background:#fffdfc}.profile-list{grid-template-columns:repeat(2,minmax(0,1fr))}.profile{min-width:0}.profile-tag{display:none}.button:hover,.actions a:hover{filter:brightness(.93)}.card:target{outline:2px solid #b06786;outline-offset:3px}
 @media(max-width:720px){.hero{align-content:start;padding:32px 24px 175px;min-height:530px}.preview{right:18px;bottom:18px;width:min(78%,325px)}.hero p{max-width:255px}.profile-list{grid-template-columns:1fr}.install{margin:28px auto}.hero h1{font-size:72px}}
+
+body{background:#f6f2ef}.hero{background:#190f18;min-height:clamp(470px,43vw,600px);padding:clamp(30px,5vw,74px);border-radius:8px;align-content:center}.glass{position:absolute;inset:0 0 0 auto;width:72%;height:100%;object-fit:cover;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 22%);animation:reveal 1.4s ease-out both}
+@keyframes reveal{from{transform:scale(1.05);opacity:.2}to{transform:scale(1);opacity:1}}
+.headline{position:relative;width:fit-content}.headline h1{font-size:clamp(78px,9vw,138px);font-weight:400}.headline p{max-width:260px;margin:26px 0 18px}.studio{margin-top:12px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:1fr 1.2fr;gap:26px;background:#edd8df;border-radius:8px;align-items:center}.studio h2{font:normal clamp(27px,3vw,42px)/1 Georgia,serif;letter-spacing:-.05em;margin-bottom:18px}.studio label{display:inline-grid;gap:4px;color:#664558;font-size:12px;margin:0 8px 8px 0}.studio select{font:600 14px system-ui;color:#442638;background:#fff9fb;border:1px solid #c9aeb9;border-radius:10px;padding:8px}.instrument{background:linear-gradient(115deg,#492635,#733d57);border-radius:22px;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px;min-height:132px}.instrument small{color:#ffd2e0;letter-spacing:.1em;text-transform:uppercase}.instrument strong{display:block;font:600 clamp(19px,2.2vw,32px)/1.12 system-ui;letter-spacing:-.045em;margin:7px 0}.instrument span{font-variant-numeric:tabular-nums;color:#ffdfeb}.arrows{display:flex;gap:5px}.arrows button{width:42px;height:42px;border-radius:50%;border:1px solid #d5adbf;background:transparent;color:white;font-size:20px;cursor:pointer}.arrows button:disabled{opacity:.35}.install{max-width:900px}.install>h2{font-style:italic}.card{border-radius:15px}
+@media(max-width:720px){.hero{align-content:end;min-height:560px;padding:26px 22px}.glass{width:100%;height:65%;inset:0 0 auto;object-position:center;mask-image:linear-gradient(#000 65%,transparent)}.headline h1{font-size:76px}.headline p{margin:14px 0}.studio{grid-template-columns:1fr;gap:8px}.instrument{padding:16px}.studio h2{margin-bottom:12px}.studio label{margin-bottom:4px}}
+@media(prefers-reduced-motion:reduce){.glass{animation:none}}
 </style>
 </head>
 <body><main>
 <header><div class="brand"><b>✳</b> Rose / School</div><a href="https://github.com/kait1x/rose-schedule">GitHub ↗</a></header>
-<section class="hero"><canvas aria-hidden="true"></canvas>
-<h1>Rose<br><i>Schedule</i></h1>
-<p>Текущий урок и что дальше — на главном экране телефона.</p>
-<nav class="actions" aria-label="Установка"><a href="#iphone">Для iPhone ↓</a><a href="#android">Для Android ↓</a></nav>
-<div class="preview" aria-label="Пример оформления виджета">
-<div><div class="eyebrow">СЕЙЧАС ИДЁТ</div><div class="subject">Физика</div><div class="time">13:45</div><small>Конец урока · пример</small></div>
-<div class="next"><span class="eyebrow">ДАЛЬШЕ</span><div>Английский</div><small>13:55–14:35</small></div>
-</div>
+<section class="hero">
+<img class="glass" src="rose-glass.webp" alt="" fetchpriority="high">
+<div class="headline"><h1>Rose<br><i>Schedule</i></h1>
+<p>Твой учебный день на главном экране телефона.</p>
+<nav class="actions" aria-label="Установка"><a href="#iphone">Для iPhone ↗</a><a href="#android">Для Android ↗</a></nav></div>
+</section>
+<section class="studio" aria-label="Интерактивный пример расписания">
+<div class="studio-controls"><h2>Пример виджета</h2>
+<label>Профиль <select id="demo-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
+<label>День <select id="demo-day"></select></label></div>
+<div class="instrument"><div id="lesson-readout" aria-live="polite"><small id="lesson-count"></small><strong id="lesson-name"></strong><span id="lesson-time"></span></div>
+<div class="arrows"><button type="button" id="prev" aria-label="Предыдущий урок">←</button><button type="button" id="next" aria-label="Следующий урок">→</button></div></div>
 </section><div class="install"><h2>Установка</h2><section class="card" id="iphone">
 <h2>1. Установи Scriptable</h2>
 <a class="button secondary" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a>
@@ -79,45 +89,43 @@ h1{font:normal clamp(68px,8.5vw,118px)/.86 Georgia,serif;letter-spacing:-.065em;
 </div><footer><a href="https://github.com/kait1x/rose-schedule">GitHub · исходный код</a></footer>
 </main>
 <script>
-// Draw a rose from nested, folded petals in the hero's own coordinate system.
-const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let tilt = 0;
-function drawRose() {
-  const {width, height} = canvas.getBoundingClientRect();
-  const scale = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  ctx.scale(scale, scale);
-  ctx.translate(width * (width < 700 ? .91 : .76), height * (width < 700 ? .54 : .45));
-  const radius = Math.min(width * .45, height * .53);
-  ctx.rotate(-.30 + tilt);
-  for (let ring = 1; ring <= 150; ring++) {
-    const t = ring / 150;
-    ctx.beginPath();
-    for (let point = 0; point <= 320; point++) {
-      const angle = point * Math.PI / 160;
-      const petal = Math.cos(5 * angle - 7 * t);
-      const r = radius * t * (1 + .21 * petal);
-      const x = r * Math.cos(angle);
-      const y = r * Math.sin(angle) * .79 - radius * .22 * t * Math.sin(5 * angle - 7 * t);
-      if (point === 0) ctx.moveTo(x,y);
-      else ctx.lineTo(x,y);
-    }
-    ctx.strokeStyle = 'hsla(' + (326 + t * 24) + ',89%,' + (47 + t * 36) + '%,.78)';
-    ctx.lineWidth = .85;
-    ctx.stroke();
-  }
+const schedules = {"physics": {"times": [["08:20", "09:10"], ["09:20", "10:00"], ["10:20", "11:00"], ["11:20", "12:00"], ["12:15", "12:55"], ["13:05", "13:45"], ["13:55", "14:35"]], "week": {"1": ["Разговоры о важном", "Физика (профиль)", "География", "Алгебра", "Английский", "Физкультура", "Физика (профиль)"], "2": ["Геометрия", "Литература", "Анализ текста", "Физика (профиль)", "Обществознание", "Физика (профиль)", "Английский"], "3": ["Алгебра", "ОБЗР", "ТВиС", "Русский язык", "Русский язык", "Физкультура", "История (база)"], "4": ["Биология", "Биохимия", "Геометрия", "Физика (профиль)", "Геометрия", "Литература", "Обществознание"], "5": ["Алгебра", "История (база)", "Алгебра", "Химия", "Литература", "Английский", "Информатика"]}}, "social": {"times": [["08:20", "09:10"], ["09:20", "10:00"], ["10:20", "11:00"], ["11:20", "12:00"], ["12:15", "12:55"], ["13:05", "13:45"], ["13:55", "14:35"]], "week": {"1": ["Разговоры о важном", "История (профиль)", "География", "Алгебра", "Английский", "Физкультура", "История (профиль)"], "2": ["Геометрия", "Литература", "Анализ текста", "История (профиль)", "Обществознание", "История (профиль)", "Английский"], "3": ["Алгебра", "ОБЗР", "ТВиС", "Русский язык", "Русский язык", "Физкультура", "Физика (база)"], "4": ["Биология", "Биохимия", "Геометрия", "История (профиль)", "Геометрия", "Литература", "Обществознание"], "5": ["Алгебра", "Физика (база)", "Алгебра", "Химия", "Литература", "Английский", "Информатика"]}}};
+const profile = document.querySelector('#demo-profile');
+const day = document.querySelector('#demo-day');
+const prev = document.querySelector('#prev');
+const next = document.querySelector('#next');
+const weekdays = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+let lesson = 1;
+function renderLesson() {
+  const schedule = schedules[profile.value];
+  const lessons = schedule.week[day.value];
+  document.querySelector('#lesson-count').textContent = 'Урок ' + (lesson + 1) + ' / ' + lessons.length;
+  document.querySelector('#lesson-name').textContent = lessons[lesson];
+  document.querySelector('#lesson-time').textContent = schedule.times[lesson].join(' — ');
+  prev.disabled = lesson === 0;
+  next.disabled = lesson >= lessons.length - 1;
 }
-new ResizeObserver(drawRose).observe(canvas);
-let frame = 0;
-canvas.parentElement.addEventListener('pointermove', event => {
-  if (reducedMotion.matches || event.pointerType !== 'mouse') return;
-  const rect = canvas.getBoundingClientRect();
-  tilt = ((event.clientX - rect.left) / rect.width - .5) * .12;
-  if (!frame) frame = requestAnimationFrame(() => {drawRose(); frame = 0;});
-});
+function setDays() {
+  const selected = day.value;
+  day.replaceChildren();
+  for (const [key, lessons] of Object.entries(schedules[profile.value].week)) {
+    if (lessons.length) day.add(new Option(weekdays[Number(key)-1], key));
+  }
+  if ([...day.options].some(option => option.value === selected)) day.value = selected;
+  renderLesson();
+}
+prev.onclick = () => { lesson--; renderLesson(); };
+next.onclick = () => { lesson++; renderLesson(); };
+day.onchange = () => { lesson = 0; renderLesson(); };
+profile.onchange = () => { lesson = 0; setDays(); };
+setDays();
+for (const [key, folder] of Object.entries({physics:'',social:'soc-eco/'})) {
+  fetch('./' + folder + 'RoseSchedule-data.json').then(response => response.json()).then(data => {
+    if (!Array.isArray(data.times) || !data.week) return;
+    schedules[key] = data;
+    if (profile.value === key) {lesson = Math.min(lesson, (data.week[day.value]?.length || 1)-1); setDays();}
+  }).catch(() => {});
+}
 </script>
 <script>
 const RAW='https://raw.githubusercontent.com/kait1x/rose-schedule/main/';
