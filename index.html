@@ -21,7 +21,7 @@
 <body><main>
 <div class="brand">ROSE / SCHOOL</div>
 <h1>Rose Schedule</h1>
-<p class="muted">Расписание на рабочем столе iPhone. Установи один раз — дальше виджет обновляется сам.</p>
+<p class="muted">Расписание на рабочем столе iPhone и Android. Установи один раз — дальше всё обновляется само.</p>
 <div class="preview" aria-label="Пример оформления виджета">
 <div><div class="eyebrow">СЕЙЧАС ИДЁТ</div><div class="subject">Физика</div><div class="time">13:45</div><small>Конец урока · пример</small></div>
 <div class="next"><span class="eyebrow">ДАЛЬШЕ</span><div>Английский</div><small>13:55–14:35</small></div>
@@ -56,6 +56,12 @@
 
 </section>
 <section class="card"><h2>3. Добавь виджет</h2><ol class="steps"><li>Удерживай пустое место на домашнем экране.</li><li>Добавь средний виджет <b>Scriptable</b>.</li><li>Удерживай виджет, нажми «Изменить виджет» и выбери скрипт своего профиля.</li></ol></section>
+<section class="card" id="android">
+<h2>🤖 Android</h2>
+<p class="muted">Приложение с виджетом для Android 8.0+. Обновляется прямо из приложения.</p>
+<a class="button" id="apk" href="https://github.com/kait1x/rose-schedule/releases/latest">Скачать APK</a>
+<p class="status" id="apk-note">Если Android спросит, разреши установку из браузера.</p>
+</section>
 <p class="muted">Обновления приходят из репозитория автора автоматически. Устанавливай скрипт только если доверяешь автору: он может обновлять его код. iOS сама выбирает время перерисовки виджетов.</p>
 <footer><a href="https://github.com/kait1x/rose-schedule">GitHub · исходный код</a></footer>
 </main>
@@ -93,4 +99,12 @@ function setup(id,name,folder){
 }
 setup('physics','Физмат','');
 setup('social','Соц-эко','soc-eco/');
-</script></body></html>
+</script><script>
+fetch('https://api.github.com/repos/kait1x/rose-schedule/releases?per_page=10').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
+  const r=list.find(x=>x.tag_name.startsWith('android-v')&&!x.draft&&!x.prerelease),a=r&&r.assets.find(x=>x.name.endsWith('.apk'));
+  if(!a)return;
+  const b=document.getElementById('apk');b.href=a.browser_download_url;b.textContent='Скачать APK · '+r.tag_name.replace('android-v','');
+  document.getElementById('apk-note').textContent='Если Android спросит, разреши установку из браузера. '+(a.size/1048576).toFixed(1)+' МБ.';
+}).catch(()=>{});
+</script>
+</body></html>
