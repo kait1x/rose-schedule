@@ -33,22 +33,34 @@ body{background:#f6f2ef}.hero{background:#190f18;min-height:clamp(470px,43vw,600
 .headline{position:relative;width:fit-content}.headline h1{font-size:clamp(78px,9vw,138px);font-weight:400}.headline p{max-width:260px;margin:26px 0 18px}.studio{margin-top:12px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:1fr 1.2fr;gap:26px;background:#edd8df;border-radius:8px;align-items:center}.studio h2{font:normal clamp(27px,3vw,42px)/1 Georgia,serif;letter-spacing:-.05em;margin-bottom:18px}.studio label{display:inline-grid;gap:4px;color:#664558;font-size:12px;margin:0 8px 8px 0}.studio select{font:600 14px system-ui;color:#442638;background:#fff9fb;border:1px solid #c9aeb9;border-radius:10px;padding:8px}.instrument{background:linear-gradient(115deg,#492635,#733d57);border-radius:22px;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px;min-height:132px}.instrument small{color:#ffd2e0;letter-spacing:.1em;text-transform:uppercase}.instrument strong{display:block;font:600 clamp(19px,2.2vw,32px)/1.12 system-ui;letter-spacing:-.045em;margin:7px 0}.instrument span{font-variant-numeric:tabular-nums;color:#ffdfeb}.arrows{display:flex;gap:5px}.arrows button{width:42px;height:42px;border-radius:50%;border:1px solid #d5adbf;background:transparent;color:white;font-size:20px;cursor:pointer}.arrows button:disabled{opacity:.35}.install{max-width:900px}.install>h2{font-style:italic}.card{border-radius:15px}
 @media(max-width:720px){.hero{align-content:end;min-height:560px;padding:26px 22px}.glass{width:100%;height:65%;inset:0 0 auto;object-position:center;mask-image:linear-gradient(#000 65%,transparent)}.headline h1{font-size:76px}.headline p{margin:14px 0}.studio{grid-template-columns:1fr;gap:8px}.instrument{padding:16px}.studio h2{margin-bottom:12px}.studio label{margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){.glass{animation:none}}
+
+.hero{min-height:570px;align-content:start}.headline{margin-top:24px}.glass{translate:var(--shift,0px) 0;transition:translate .5s ease-out;object-position:50% 34%}.showcase{position:absolute;right:4%;bottom:6%;width:clamp(330px,37%,410px);display:grid;justify-items:center;gap:12px;animation:arrive .85s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(24px) rotate(2deg)}to{opacity:1;transform:none}}
+.switch{display:flex;padding:4px;background:#23131de8;border:1px solid #ffffff55;border-radius:28px;box-shadow:0 6px 20px #21121c38}.switch button{border:0;background:transparent;color:#fff4f7;border-radius:22px;padding:7px 20px;font:600 14px system-ui;cursor:pointer;transition:background .22s,color .22s}.switch button[aria-pressed=true]{background:#fff1f6;color:#55203a}
+.native{width:100%;padding:12px 14px;border-radius:23px;background:linear-gradient(130deg,#b98998,#a46e80 50%,#875365);color:#fff8fa;box-shadow:0 16px 40px #19071155;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.native small{display:block;font-size:10px}.whead,.wfoot,.wsubject,#wrows div{display:flex;align-items:center;gap:6px}.whead{font-size:10px;text-transform:uppercase}.whead span:first-child,.wfoot span:first-child{margin-right:auto}.sync{font-size:17px}.wbody{display:grid;grid-template-columns:1.13fr 1fr;gap:10px;margin:6px 0}.mode,.following>b{text-transform:uppercase;font-size:10px}.wsubject{margin:5px 0}.wsubject svg{width:29px;height:29px;padding:5px;background:#ffffff24;border-radius:9px;flex-shrink:0}.wsubject b{font-size:16px;line-height:1.05}.native strong{display:block;font-size:32px;line-height:1.1}.following{background:#ffffff24;border-radius:13px;padding:8px}.following[hidden]{display:none}#wrows div{justify-content:space-between;font-size:11px;margin-top:6px}#wrows time{font-weight:500}.wfoot{justify-content:space-between;font-size:10px}.wfoot span:first-child{margin:0}#wdots{display:flex;align-items:center;gap:3px}#wdots i{width:4px;height:4px;border-radius:3px;background:currentColor;opacity:.25}#wdots .current{width:11px;opacity:1}#wdots .past{opacity:.65}
+.native[data-os=android]{color:#2a151d;background:#f4e7ec;border-radius:28px;padding:16px;font-family:Roboto,"Segoe UI",sans-serif}.native[data-os=android] .whead{text-transform:none;font-size:12px}.native[data-os=android] .sync,.native[data-os=android] .wsubject svg{background:#ffd9e5;color:#641832;border-radius:50%;padding:5px}.native[data-os=android] .sync{width:28px;text-align:center}.native[data-os=android] .mode,.native[data-os=android] #wmeta{display:inline-block;background:#eedce4;border-radius:12px;padding:3px 8px;text-transform:none}.native[data-os=android] .following{background:#eedce4}.native[data-os=android] .following>b{text-transform:none;font-size:13px}.native[data-os=android] #wrows div+div{border-top:1px solid #4c33401c;padding-top:4px}.native[data-os=android] .wfoot,.native[data-os=android] .until{display:none}.native[data-os=android] strong{font-size:17px;color:#9a2a53;margin-top:8px}.studio{grid-template-columns:1fr auto}.studio-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.studio-controls h2{margin:0 auto 0 0;font-size:30px}.arrows button{color:#51273c;border-color:#967282}.actions a{transition:transform .2s}.actions a:hover{transform:translateY(-3px)}
+@media(max-width:720px){.hero{align-content:start;min-height:0;padding:24px 12px 16px}.headline{margin:0 10px}.headline h1{font-size:66px}.glass{height:100%;width:100%;object-position:60% 20%;opacity:.76;mask-image:linear-gradient(120deg,transparent 1%,#000 60%)}.headline p{max-width:190px;text-shadow:0 1px 5px #180a13}.showcase{position:relative;right:auto;bottom:auto;width:min(100%,390px);margin:38px auto 0;gap:8px}.studio-controls{gap:4px}.studio-controls h2{width:100%;font-size:24px}.studio{padding:14px;gap:6px}.arrows{align-self:end}.arrows button{width:36px;height:36px}.native{padding:10px}.wbody{gap:6px}.following{padding:6px}}
+@media(prefers-reduced-motion:reduce){.showcase,.glass{animation:none}.glass,.actions a,.switch button{transition:none}}
 </style>
 </head>
 <body><main>
 <header><div class="brand"><b>✳</b> Rose / School</div><a href="https://github.com/kait1x/rose-schedule">GitHub ↗</a></header>
-<section class="hero">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><symbol id="ic-atom" viewBox="0 0 24 24"><path d="M22,12 A10,4 0,1 1,2 12 A10,4 0,1 1,22 12 M17,20.66 A10,4 60,1 1,7 3.34 A10,4 60,1 1,17 20.66 M7,20.66 A10,4 120,1 1,17 3.34 A10,4 120,1 1,7 20.66 M12,11 L12,13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-history" viewBox="0 0 24 24"><path d="M2,8 L12,3 L22,8 Z M3,21 L21,21 M5,18 L19,18 M6,10 L6,17 M10,10 L10,17 M14,10 L14,17 M18,10 L18,17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-globe" viewBox="0 0 24 24"><path d="M21,12 A9,9 0,1 1,3 12 A9,9 0,1 1,21 12 M16,12 A4,9 0,1 1,8 12 A4,9 0,1 1,16 12 M4,12 L20,12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-triangle" viewBox="0 0 24 24"><path d="M12,4 L21,20 L3,20 Z M8,16 L10,17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-chat" viewBox="0 0 24 24"><path d="M3,5 L16,5 L16,14 L8,14 L4,17 L4,14 L3,14 Z M19,9 L21,9 L21,18 L20,18 L20,20 L16,18 L12,18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-math" viewBox="0 0 24 24"><path d="M4,12 L20,12 M12,7 L12,6 M12,18 L12,17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-pencil" viewBox="0 0 24 24"><path d="M4,16 L16,4 L20,8 L8,20 L3,21 Z M14,6 L18,10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-leaf" viewBox="0 0 24 24"><path d="M4,20 C5,12 14,12 20,4 C22,13 15,22 8,17 C3,12 11,5 20,4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-lab" viewBox="0 0 24 24"><path d="M8,3 L16,3 M10,3 L10,11 L5,18 Q4,21 7,21 L17,21 Q20,21 19,18 L14,11 L14,3 M8,15 L16,15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-screen" viewBox="0 0 24 24"><path d="M3,4 L21,4 L21,17 L3,17 Z M12,17 L12,21 M8,21 L16,21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12,3 L20,6 L19,15 Q17,20 12,22 Q7,20 5,15 L4,6 Z M8,12 L11,15 L16,9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-dice" viewBox="0 0 24 24"><path d="M4,4 H20 V20 H4 Z M8,8 h1 M12,12 h1 M15,16 h1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-sport" viewBox="0 0 24 24"><path d="M21,12 A9,9 0,1 1,3 12 A9,9 0,1 1,21 12 M6,5 Q11,12 6,19 M18,5 Q13,12 18,19 M3,12 H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-book" viewBox="0 0 24 24"><path d="M12,6 C8,3 4,4 2,5 L2,19 C5,18 8,17 12,20 C16,17 19,18 22,19 L22,5 C20,4 16,3 12,6 Z M12,6 L12,20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-school" viewBox="0 0 24 24"><path d="M3,10 L12,4 L21,10 M5,10 V19 H19 V10 M9,19 V14 H15 V19 M12,4 V2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-clock" viewBox="0 0 24 24"><path d="M12,3 A9,9 0,1 0,12 21 A9,9 0,1 0,12 3 M12,7 V12 L15.5,14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20,5 L20,10 L15,10 M20,10 A8,8 0,1 0,19.5 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg><section class="hero">
 <img class="glass" src="rose-glass.webp" alt="" fetchpriority="high">
 <div class="headline"><h1>Rose<br><i>Schedule</i></h1>
 <p>Твой учебный день на главном экране телефона.</p>
-<nav class="actions" aria-label="Установка"><a href="#iphone">Для iPhone ↗</a><a href="#android">Для Android ↗</a></nav></div>
+<nav class="actions" aria-label="Установка"><a href="#iphone">Для iPhone ↗</a><a href="#android">Для Android ↗</a></nav></div><div class="showcase"><div class="switch" aria-label="Платформа виджета"><button aria-pressed="true" data-os="ios">iOS</button><button aria-pressed="false" data-os="android">Android</button></div>
+<div class="native" data-os="ios" aria-live="polite">
+<div class="whead"><span id="wdate"></span><span id="wmeta"></span><span class="sync" aria-hidden="true">↻</span></div>
+<div class="wbody"><div><small class="mode">Сейчас идёт</small><div class="wsubject"><svg aria-hidden="true"><use id="wicon" href="#ic-atom"/></svg><div><b id="lesson-name"></b><small id="lesson-count"></small></div></div><strong id="lesson-time"></strong><small class="until">Конец урока</small></div>
+<aside class="following"><b>Дальше</b><div id="wrows"></div></aside></div>
+<div class="wfoot"><span id="whome"></span><span id="wdots"></span><span id="wleft"></span></div></div></div>
 </section>
 <section class="studio" aria-label="Интерактивный пример расписания">
-<div class="studio-controls"><h2>Пример виджета</h2>
+<div class="studio-controls"><h2>Пример учебного дня</h2>
 <label>Профиль <select id="demo-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
 <label>День <select id="demo-day"></select></label></div>
-<div class="instrument"><div id="lesson-readout" aria-live="polite"><small id="lesson-count"></small><strong id="lesson-name"></strong><span id="lesson-time"></span></div>
-<div class="arrows"><button type="button" id="prev" aria-label="Предыдущий урок">←</button><button type="button" id="next" aria-label="Следующий урок">→</button></div></div>
+<div class="arrows"><button type="button" id="prev" aria-label="Предыдущий урок">←</button><button type="button" id="next" aria-label="Следующий урок">→</button></div>
 </section><div class="install"><h2>Установка</h2><section class="card" id="iphone">
 <h2>1. Установи Scriptable</h2>
 <a class="button secondary" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a>
@@ -95,13 +107,73 @@ const day = document.querySelector('#demo-day');
 const prev = document.querySelector('#prev');
 const next = document.querySelector('#next');
 const weekdays = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const widget = document.querySelector('.native');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const subjectIcons = {Физика:'atom',История:'history',Обществознание:'history',География:'globe',Геометрия:'triangle',Английский:'chat','Разговоры о важном':'chat',Алгебра:'math','Русский язык':'pencil','Анализ текста':'pencil',Биология:'leaf',Химия:'lab',Биохимия:'lab',Информатика:'screen',ОБЗР:'shield',ТВиС:'dice',Физкультура:'sport'};
+document.querySelectorAll('.switch button').forEach(button => button.onclick = () => {
+  if (widget.dataset.os === button.dataset.os) return;
+  widget.dataset.os = button.dataset.os;
+  document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  renderLesson();
+  if (!reduced.matches) widget.animate([{transform:'perspective(800px) rotateY(-12deg) translateY(6px)'},{transform:'none'}],{duration:480,easing:'ease-out'});
+});
+const hero = document.querySelector('.hero');
+hero.onpointermove = event => {
+  if (reduced.matches || event.pointerType !== 'mouse') return;
+  const bounds = hero.getBoundingClientRect();
+  hero.style.setProperty('--shift', ((event.clientX-bounds.left)/bounds.width-.5)*18+'px');
+};
+hero.onpointerleave = () => hero.style.setProperty('--shift','0px');
+if (!reduced.matches) {
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.animate([{opacity:.25,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'});
+      observer.unobserve(entry.target);
+    }
+  }));
+  document.querySelectorAll('.install .card').forEach(card=>observer.observe(card));
+}
 let lesson = 1;
 function renderLesson() {
   const schedule = schedules[profile.value];
   const lessons = schedule.week[day.value];
-  document.querySelector('#lesson-count').textContent = 'Урок ' + (lesson + 1) + ' / ' + lessons.length;
-  document.querySelector('#lesson-name').textContent = lessons[lesson];
-  document.querySelector('#lesson-time').textContent = schedule.times[lesson].join(' — ');
+  const android = widget.dataset.os === 'android';
+  const date = new Date(2026, 10, 29 + Number(day.value), 12);
+  const title = lessons[lesson];
+  const end = schedule.times[lesson][1];
+  const put = (id, value) => document.getElementById(id).textContent = value;
+  const weekday = weekdays[Number(day.value)-1];
+  const dateText = date.toLocaleDateString('ru',android ? {day:'numeric', month:'short'} : {day:'2-digit', month:'2-digit'});
+  put('wdate', weekday + (android ? ', ' : ' · ') + dateText);
+  put('wmeta', android ? profile.selectedOptions[0].text : lesson+' / '+lessons.length+' · 0.5.8');
+  put('lesson-count', 'Урок '+(lesson+1)+' из '+lessons.length);
+  put('lesson-name', title);
+  put('lesson-time', (android ? '◷ До ' : '') + end);
+  put('whome','Домой в '+schedule.times[lessons.length-1][1]);
+  put('wleft','Ост. '+(lessons.length-lesson));
+  const dots = document.getElementById('wdots');
+  dots.replaceChildren(...lessons.map((_,i) => {
+    const dot = document.createElement('i');
+    dot.className = i === lesson ? 'current' : i < lesson ? 'past' : '';
+    return dot;
+  }));
+  document.querySelector('#wicon').setAttribute('href','#ic-'+(subjectIcons[title.split(' (')[0]] || 'book'));
+  const following = lessons.slice(lesson+1,lesson+4);
+  const panel = document.querySelector('.following');
+  panel.hidden = android && !following.length;
+  const rows = document.querySelector('#wrows');
+  rows.replaceChildren();
+  following.forEach((name,offset) => {
+    const row = document.createElement('div');
+    const subject = document.createElement('span');
+    const time = document.createElement('time');
+    subject.textContent = name;
+    time.textContent = schedule.times[lesson+offset+1][0];
+    row.append(subject,time);
+    rows.append(row);
+  });
+  if (!following.length) rows.textContent = 'Последний урок · Дальше отдых';
+  if (!reduced.matches) rows.animate([{opacity:.3,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:280});
   prev.disabled = lesson === 0;
   next.disabled = lesson >= lessons.length - 1;
 }
