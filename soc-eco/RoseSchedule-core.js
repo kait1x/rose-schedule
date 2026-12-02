@@ -86,7 +86,7 @@ function readJSON(path,fallback){
   } catch(e) { return fallback; }
 }
 function saveJSON(path,value){fm.writeString(path,JSON.stringify(value));}
-let settings={theme:'Rose',url:'',alerts:false,local:null,accent:'',solid:false,seenRelease:0,...readJSON(settingsPath,{})};
+let settings={theme:'Rose',url:'',alerts:false,local:null,accent:'',solid:false,seenRelease:0,sharedHomeworkURL:'',...readJSON(settingsPath,{})};
 const themes={Rose:ROSE,AMOLED:{...ROSE,light:'#242427',middle:'#101012',dark:'#000000',text:'#FFFFFF',soft:'#C6C6CA'},Lavender:{...ROSE,light:'#ABA0CE',middle:'#81729F',dark:'#57456F',text:'#FFFFFF',soft:'#F0E7FF'},Cream:{...ROSE,light:'#D9C6B4',middle:'#B9A08E',dark:'#987B68',text:'#FFFFFF',soft:'#FFF3E6'}};
 if (options.dataURL) settings.url=options.dataURL;
 let PALETTE=themes[settings.theme]||ROSE;
@@ -410,7 +410,38 @@ async function editHomework(){
   const value=await input(l.name,'Пустое поле скрывает задание',String(l.hw||''));if(value===null)return;
   const data=readJSON(homeworkPath,{});data[date]={...(data[date]||{}),[l.i]:value.trim()};saveJSON(homeworkPath,data);await loadData();
 }
+function sharedHomeworkLink(value){
+  if(typeof value!=='string')return '';
+  const link=value.trim();
+  const match=/^https:\/\/([a-z0-9.-]+)(?::([0-9]{1,5}))?(\/[a-z0-9._~/-]*)?$/i.exec(link);
+  if(!match||link.length>512||match[1].length>253||match[1].split('.').some(p=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p)))return '';
+  if(match[2]&&(Number(match[2])<1||Number(match[2])>65535))return '';
+  return link;
+}
+async function configureSharedHomework(){
+  const address=await input('Ссылка на общую домашку',
+    'Вставь HTTPS-адрес, который дал организатор класса. Код приглашения вводится только на сайте. Пустое поле отключает ссылку.',
+    sharedHomeworkLink(settings.sharedHomeworkURL));
+  if(address===null)return;
+  const link=sharedHomeworkLink(address);
+  if(address.trim()&&!link){await info('Проверь ссылку','Нужен обычный HTTPS-адрес без логина, параметров и кода приглашения.');return;}
+  settings.sharedHomeworkURL=link;
+  saveSettings();
+}
 async function homeworkMenu(){
+  while(true){
+    const link=sharedHomeworkLink(settings.sharedHomeworkURL);
+    const entries=['Личные задания'];
+    if(link)entries.push('Общая домашка класса');
+    entries.push(link?'Изменить ссылку на общую домашку':'Подключить общую домашку');
+    const selected=await choose('Домашние задания','Личные задания остаются на этом устройстве. Общие открываются в браузере.',entries);
+    if(selected<0)return;
+    if(selected===0){await personalHomeworkMenu();return;}
+    if(link&&selected===1){Safari.open(link);return;}
+    await configureSharedHomework();
+  }
+}
+async function personalHomeworkMenu(){
   const dates=Array.from({length:14},(_,i)=>dayAt(new Date(),i));
   const rows=dates.flatMap(d=>lessonsOn(d).map(l=>({date:dateKey(d),i:l.i,name:l.name,hw:String(l.hw||'')})));
   const done=readJSON(donePath,{}), personal=readJSON(homeworkPath,{});

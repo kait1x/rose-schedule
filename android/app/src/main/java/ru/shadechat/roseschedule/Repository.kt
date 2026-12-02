@@ -145,6 +145,7 @@ data class Preferences(
     val profile: Profile? = null,
     val appearance: Map<Profile, Appearance> = Profile.entries.associateWith { Appearance() },
     val alerts: Set<Profile> = emptySet(),
+    val sharedHomeworkUrl: String? = null,
 )
 
 class RoseSettings(context: Context) {
@@ -163,6 +164,7 @@ class RoseSettings(context: Context) {
             )
         },
         Profile.entries.filter { prefs.getBoolean("alert_${it.key}", false) }.toSet(),
+        prefs.getString("shared_homework_url", null)?.let(::sharedHomeworkAddress),
     )
 
     @Synchronized
@@ -183,6 +185,17 @@ class RoseSettings(context: Context) {
     fun alerts(profile: Profile, enabled: Boolean) {
         prefs.edit().putBoolean("alert_${profile.key}", enabled).apply()
         _state.value = read()
+    }
+
+    @Synchronized
+    fun saveSharedHomeworkUrl(value: String): Boolean {
+        val validated = if (value.isBlank()) null else sharedHomeworkAddress(value) ?: return false
+        val edit = prefs.edit()
+        if (validated == null) edit.remove("shared_homework_url")
+        else edit.putString("shared_homework_url", validated)
+        edit.apply()
+        _state.value = read()
+        return true
     }
 
     fun widget(id: Int) = Profile.from(prefs.getString("widget_$id", null))

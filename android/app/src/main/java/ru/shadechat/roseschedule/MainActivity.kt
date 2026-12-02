@@ -4,12 +4,14 @@ import android.Manifest
 import android.app.Application
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.FrameLayout
@@ -39,6 +41,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -90,6 +93,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -140,6 +144,11 @@ class RoseViewModel(application: Application) : AndroidViewModel(application) {
     }
 }
 
+internal fun sharedHomeworkBrowserIntent(address: String): Intent? =
+    sharedHomeworkAddress(address)?.let {
+        Intent(Intent.ACTION_VIEW, Uri.parse(it)).addCategory(Intent.CATEGORY_BROWSABLE)
+    }
+
 class MainActivity : ComponentActivity() {
     private val model by viewModels<RoseViewModel>()
 
@@ -159,6 +168,18 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         model.resume.value += 1
+    }
+
+    internal fun openSharedHomework(address: String): Boolean {
+        val browserIntent = sharedHomeworkBrowserIntent(address) ?: return false
+        return try {
+            startActivity(browserIntent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     fun pin(profile: Profile): Boolean {
@@ -248,6 +269,7 @@ private fun RoseScreen(model: RoseViewModel) {
     val status = statuses.getValue(visibleProfile)
     var config by rememberSaveable { mutableStateOf(false) }
     var help by rememberSaveable { mutableStateOf(false) }
+    var showBrowserError by remember { mutableStateOf(false) }
     var offset by rememberSaveable { mutableLongStateOf(0) }
     var now by remember { mutableStateOf(Instant.now()) }
     val engine = ScheduleEngine(Clock.fixed(now, ScheduleEngine.SCHOOL_ZONE))
@@ -331,6 +353,17 @@ private fun RoseScreen(model: RoseViewModel) {
                             UpdateBanner(model.app.updater)
                             WidgetPreview(visibleProfile, appearance, state, status, cached.at) {
                                 if (profile != null) WidgetRuntime.requestSync(activity, profile, true)
+                            }
+                            if (profile != null) preferences.sharedHomeworkUrl?.let { address ->
+                                OutlinedButton(
+                                    onClick = { showBrowserError = !activity.openSharedHomework(address) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("Общее ДЗ класса") }
+                                if (showBrowserError) Text(
+                                    "Не удалось открыть ссылку. Проверьте, установлен ли браузер.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
                             }
                         }
                     }
@@ -623,6 +656,11 @@ private fun SettingsScreen(
             }
         }
         item {
+            SettingsSection("Общее ДЗ класса") {
+                SharedHomeworkSettings(preferences.sharedHomeworkUrl, model.app.settings::saveSharedHomeworkUrl)
+            }
+        }
+        item {
             SettingsSection("Виджет и приложение") {
                 OutlinedButton(
                     onClick = onPin,
@@ -638,6 +676,31 @@ private fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun SharedHomeworkSettings(savedUrl: String?, save: (String) -> Boolean) {
+    var address by rememberSaveable(savedUrl) { mutableStateOf(savedUrl.orEmpty()) }
+    val validated = sharedHomeworkAddress(address)
+    val valid = address.isBlank() || validated != null
+    OutlinedTextField(
+        value = address,
+        onValueChange = { address = it },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+        label = { Text("Адрес общего ДЗ (HTTPS)") },
+        isError = !valid,
+        supportingText = {
+            Text(if (valid) "Вводите только адрес от организатора класса. Вход откроется в браузере."
+                 else "Нужен адрес HTTPS без логина, пароля, параметров и фрагмента.")
+        },
+    )
+    FilledTonalButton(
+        enabled = valid && validated != savedUrl,
+        onClick = { if (save(address)) address = validated.orEmpty() },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(if (address.isBlank() && savedUrl != null) "Отключить общее ДЗ" else "Сохранить адрес") }
 }
 
 @Composable
