@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 13
-module.exports = { api: 1, version: 14, run: async function(options = {}) {
-// Rose Schedule 0.5.9 • iOS Scriptable
+// RoseSchedule OTA core, release 15
+module.exports = { api: 1, version: 15, run: async function(options = {}) {
+// Rose Schedule 0.6.0 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -72,6 +72,8 @@ const fm=FileManager.local();
 const dir=fm.joinPath(fm.documentsDirectory(),'RoseSchedule-social-v2');
 if(!fm.fileExists(dir)) fm.createDirectory(dir,true);
 const settingsPath=fm.joinPath(dir,'settings.json');
+const homeworkPath=fm.joinPath(dir,'personal-homework.json');
+const donePath=fm.joinPath(dir,'homework-done.json');
 const cachePath=fm.joinPath(dir,'remote.json');
 const defaultData={times:DEFAULT_TIMES,week:DEFAULT_WEEK,rooms:DEFAULT_ROOMS,overrides:DEFAULT_OVERRIDES,homework:{},holidays:[]};
 function readJSON(path,fallback){
@@ -103,7 +105,7 @@ function validate(d){
   for(const k of ['rooms','homework'])if(d[k]!==undefined&&(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k])))throw Error('Некорректное поле '+k);
   return d;
 }
-function applyData(data){const d={...defaultData,...data};TIMES=d.times;WEEK=d.week;ROOMS=d.rooms;OVERRIDES=d.overrides;HOMEWORK=d.homework;HOLIDAYS=d.holidays;}
+function applyData(data){const d={...defaultData,...data};TIMES=d.times;WEEK=d.week;ROOMS=d.rooms;OVERRIDES=d.overrides;HOMEWORK={...d.homework};for(const [date,day] of Object.entries(readJSON(homeworkPath,{}))){HOMEWORK[date]={...(HOMEWORK[date]||{}),...day};}HOLIDAYS=d.holidays;}
 let syncStatus='Локальное расписание';
 async function loadData(force=false){
   let data=settings.local||defaultData;
@@ -221,7 +223,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   if(small)drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.5.9',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.6.0',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent);r.size=new Size(0,14);
@@ -324,7 +326,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.5.9',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.6.0',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -334,7 +336,7 @@ function buildWidget(now,family) {
     const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.5.9',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.6.0',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -399,14 +401,29 @@ async function editOverride(){
   settings.local=validate(data);saveSettings();await loadData();if(settings.alerts)await planAlerts();
 }
 async function editHomework(){
-  if(settings.url){await info('Удалённое расписание','Домашние задания задаются в общем JSON.');return;}
-  const date=await input('Домашнее задание','Дата ГГГГ-ММ-ДД',dateKey(new Date()));if(date===null||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
-  const data=activeLocal();data.homework=data.homework||{};const day=data.homework[date]||{};
-  const n=await input('Номер урока','От 1 до '+TIMES.length,'1');if(n===null||!/^\d+$/.test(n)||+n<1||+n>TIMES.length)return;const value=await input('Задание','Пустое поле удаляет ДЗ',String(day[+n-1]||''));if(value===null)return;
-  if(value.trim())day[+n-1]=value.trim();else delete day[+n-1];data.homework[date]=day;settings.local=validate(data);saveSettings();await loadData();
+  const dates=Array.from({length:14},(_,i)=>dayAt(new Date(),i));
+  const n=await choose('Дата задания','Выбери день',dates.map(d=>dateKey(d)));
+  if(n<0)return;
+  const lessons=lessonsOn(dates[n]);if(!lessons.length){await info('Нет уроков','Выбери другой день');return;}
+  const j=await choose('Предмет','',lessons.map(l=>(l.i+1)+'. '+l.name));if(j<0)return;
+  const l=lessons[j],date=dateKey(l.date);
+  const value=await input(l.name,'Пустое поле скрывает задание',String(l.hw||''));if(value===null)return;
+  const data=readJSON(homeworkPath,{});data[date]={...(data[date]||{}),[l.i]:value.trim()};saveJSON(homeworkPath,data);await loadData();
 }
-const RELEASE=13;
-const WHATS_NEW='0.5.9 · Время звонка\n\nВиджет показывает точное время начала или конца урока.\n\n0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание соц-эко\n\nИстория — профильная, физика — базовая. Отдельный источник расписания и обновлений.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+async function homeworkMenu(){
+  while(true){
+    const done=readJSON(donePath,{}),items=[];
+    for(let i=0;i<14;i++)for(const l of lessonsOn(dayAt(new Date(),i)))if(l.hw)items.push(l);
+    const key=l=>dateKey(l.date)+'|'+l.i+'|'+l.name+'|'+l.hw;
+    const n=await choose('Домашние задания','Ближайшие 14 дней · '+items.filter(l=>done[key(l)]).length+'/'+items.length,['Добавить / изменить',...items.map(l=>(done[key(l)]?'✓ ':'○ ')+dateKey(l.date).slice(5)+' · '+l.name)]);
+    if(n<0)return;if(n===0){await editHomework();continue;}
+    const l=items[n-1];if(!l)continue;
+    const k=key(l),a=await choose(l.name,dateKey(l.date)+'\n'+l.hw,[done[k]?'Вернуть в список':'Отметить выполненным']);
+    if(a===0){if(done[k])delete done[k];else done[k]=true;saveJSON(donePath,done);}
+  }
+}
+const RELEASE=15;
+const WHATS_NEW='0.6.0 · Домашние задания\n\nЛичные задания и отметки выполнения работают с удалённым расписанием.\n\n0.5.9 · Время звонка\n\nВиджет показывает точное время начала или конца урока.\n\n0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание соц-эко\n\nИстория — профильная, физика — базовая. Отдельный источник расписания и обновлений.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -419,7 +436,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.5.9 (API 1)',
+    'Ядро: 0.6.0 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -480,7 +497,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.5.9';
+const OTA_DISPLAY_RELEASE='0.6.0';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -550,20 +567,20 @@ async function menu(){
   if(!settings.onboardingDone&&!settings.seenRelease){await installationGuide();return;}
   while(true){
     const n=await choose("Rose Schedule · Соц-эко",'Расписание готово · '+OTA_DISPLAY_RELEASE,
-      ['Как добавить виджет','Расписание недели','Предпросмотр','Настройки']);
+      ['Как добавить виджет','Расписание недели','Предпросмотр','Настройки','Домашние задания']);
     if(n<0)return;
     try{
       if(n===0)await installationGuide();
       if(n===1){const week=await choose('Расписание','',['Текущая неделя','Следующая неделя']);if(week>=0)await showWeek(week);}
       if(n===2){const f=await choose('Предпросмотр','Размер виджета',['Средний','Маленький','Большой','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
-      if(n===3){await advancedMenu();return;}
+      if(n===3){await advancedMenu();return;}if(n===4)await homeworkMenu();
     }catch(e){await info('Ошибка',String(e));}
   }
 }
 
 async function advancedMenu(){
   while(true){
-    const n=await choose('Rose Schedule · Соц-эко 0.5.9',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
+    const n=await choose('Rose Schedule · Соц-эко 0.6.0',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -571,7 +588,7 @@ async function advancedMenu(){
       if(n===2 && options.dataURL){await info('Общий источник','Расписание обновляется автоматически из общего репозитория. Чтобы сменить источник, открой загрузчик.');continue;}
       if(n===2){const u=await input('Ссылка на JSON','HTTPS Raw URL. Пустое поле отключает синхронизацию.',settings.url);if(u!==null){if(u.trim()&&!/^https:\/\//i.test(u.trim()))throw Error('Требуется HTTPS-ссылка');settings.url=u.trim();saveSettings();await loadData(true);if(settings.alerts)await planAlerts();await info('Синхронизация',syncStatus);}}
       if(n===3){await loadData(true);if(settings.alerts)await planAlerts();await info('Синхронизация',syncStatus);}
-      if(n===4)await editDay();if(n===5)await editOverride();if(n===6){const d=await choose('Домашние задания','',['Посмотреть ближайшие','Редактировать']);if(d===1)await editHomework();if(d===0){let lines=[];for(let i=0;i<7;i++)for(const l of lessonsOn(dayAt(new Date(),i)))if(l.hw)lines.push(dateKey(l.date)+' · '+l.name+'\n'+l.hw);await info('Домашние задания',lines.join('\n\n')||'Нет заданий');}}
+      if(n===4)await editDay();if(n===5)await editOverride();if(n===6)await homeworkMenu();
       if(n===7){settings.alerts=!settings.alerts;saveSettings();const count=await planAlerts();await info('Уведомления',settings.alerts?`Запланировано: ${count}. Виджет попытается автоматически продлевать уведомления.`:'Отключены');}
       if(n===8){Pasteboard.copyString(JSON.stringify({times:TIMES,week:WEEK,rooms:ROOMS,overrides:OVERRIDES,homework:HOMEWORK,holidays:HOLIDAYS},null,2));await info('JSON','Скопирован в буфер обмена.');}
       if(n===9){const week=await choose('Расписание','',['Текущая неделя','Следующая неделя']);if(week>=0)await showWeek(week);}
@@ -588,9 +605,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.9',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.0',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.5.9',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.0',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
