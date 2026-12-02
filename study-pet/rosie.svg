@@ -33,11 +33,13 @@
 <path d="M193 102c-24 5-37-8-42-20 17-1 34 6 42 20Zm4-3c10-15 29-19 40-15-7 13-25 18-40 15Z" fill="#91a677" stroke="#61775e" stroke-width="2.6"/>
 <path d="M174 79c-14-11-14-28 0-35 10-4 18 1 23 8 5-8 16-11 23-5 9 7 8 16 0 24-9 10-23 16-45 8Z" fill="url(#petal)" stroke="#844167" stroke-width="3"/>
 <path d="M181 53c-7 9-1 18 10 19 9 0 15-5 19-13-2 13-10 17-21 16" stroke="#ffe6dd" stroke-width="2.8" stroke-linecap="round"/>
-<!-- Tiny field journal and brass clasp -->
-<path d="M139 216c15-7 36-5 57 5 16-10 39-12 57-5l-6 36-51 17-53-17z" fill="url(#book)" stroke="#57374f" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M143 214c18-6 36-2 53 6 15-8 35-12 52-6l-5 32-47 15-48-15z" fill="#fff0d2" stroke="#aa7786" stroke-width="2.2"/>
-<path d="M196 220v40m-39-37c13 0 22 4 31 7m-30-2 25 8m23-7c9-3 20-6 31-7m-28 13 24-9" stroke="#c98c9c" stroke-width="1.7" stroke-linecap="round"/>
-<path d="M208 217l9-3-2 20-3-3-6 6z" fill="#cc7896"/>
+<!-- Outer covers face the viewer; pages peek out only at the top edge. -->
+<path d="M144 215c17-6 33-4 51 5 17-9 37-11 55-5l-4 29-51 16-48-16z" fill="#ffe2b9" stroke="#916182" stroke-width="2.4"/>
+<path d="M145 218c17-4 34-1 50 8 16-9 35-12 53-8" stroke="#fff0cf" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M139 222c14-6 36-2 56 8 16-10 38-14 58-8l-6 34-52 17-52-17z" fill="url(#book)" stroke="#57374f" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M195 231v39" stroke="#d4a6aa" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M148 228c13-4 26 1 38 7m20 1c12-7 25-9 36-6m-87 23 30 10m20 0 32-10" stroke="#b994a7" stroke-width="1.4" stroke-linecap="round" opacity=".68"/>
+<path d="M218 242q3-6 5 0 6 3 0 5-2 6-5 0-6-2 0-5Z" fill="#f4cf9b"/>
 <path d="M144 230c-13-8-19-1-19 7 0 9 14 13 22 10 7-3 7-11-3-17Zm104 1c13-8 20-1 20 7 0 8-13 13-22 10-6-3-7-11 2-17Z" fill="url(#fur)" stroke="#8a4b72" stroke-width="3" stroke-linecap="round"/>
 <path d="M311 113v22m-11-11h22M49 173v14m-7-7h14" stroke="#ffe9bf" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="66" cy="142" r="2.5" fill="#ffdfca"/><circle cx="332" cy="231" r="2.5" fill="#ffdfca"/>
