@@ -178,29 +178,22 @@ header{height:66px;padding:0 0 16px}
 <h2>Установка на iPhone</h2>
 <label class="ios-picker" for="install-profile">Твой профиль
 <select id="install-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
-<ol class="steps ios-steps">
-<li><b>Установи Scriptable.</b> <a href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store ↗</a></li>
-<li><b>Импортируй готовый скрипт.</b> Скачай файл, открой его в «Файлах» → «Поделиться» → Scriptable. После импорта запусти скрипт один раз. Если импорт не работает, используй ручную установку ниже.
-  <div data-install-profile="physics">
-    <a class="button" href="./RoseSchedule.scriptable" download="RoseSchedule.scriptable">Скачать готовый скрипт</a>
-    <p class="muted">Запасной способ: скопируй код, вставь в новый скрипт, назови его как указано ниже и нажми × для сохранения.</p>
-    <button class="button" id="copy-physics" disabled>Загрузка кода…</button>
-    <p id="status-physics" class="status" role="status"></p>
-    <details id="fallback-physics"><summary>Код для ручного копирования</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">Открыть код на GitHub</a></details>
-  </div>
-  <div data-install-profile="social" hidden>
-    <a class="button" href="./soc-eco/RoseSchedule.scriptable" download="RoseSchedule.scriptable">Скачать готовый скрипт</a>
-    <p class="muted">Запасной способ: скопируй код, вставь в новый скрипт, назови его как указано ниже и нажми × для сохранения.</p>
-    <button class="button" id="copy-social" disabled>Загрузка кода…</button>
-    <p id="status-social" class="status" role="status"></p>
-    <details id="fallback-social"><summary>Код для ручного копирования</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">Открыть код на GitHub</a></details>
-  </div>
-  <a class="button secondary" href="scriptable:///">Открыть Scriptable</a>
-</li>
-<li><b>Добавь средний виджет Scriptable.</b> Удерживай виджет, нажми «Изменить виджет» и в поле «Script» выбери скрипт.
-  <figure class="setup-figure"><div class="setup-row"><span>Script</span><strong class="install-name">Rose Schedule</strong><span aria-hidden="true">›</span></div><figcaption>Схема настроек виджета</figcaption></figure>
-</li>
-</ol>
+<style>
+.ios-simple{display:grid;gap:12px;margin-top:18px}.ios-simple .install-step{padding:18px;border:1px solid #b9899840;border-radius:20px;background:#b9899810}.install-step .step-label{font-size:11px;letter-spacing:.1em;opacity:.7;font-weight:700}.install-step h3{margin:6px 0 8px;font-size:20px}.install-step p{margin:8px 0;font-size:14px;line-height:1.45}.install-step .button{display:flex;width:100%;justify-content:center;text-align:center;margin:10px 0 0}.ios-help{margin-top:16px;padding:12px 0}.ios-help summary{cursor:pointer;font-size:14px}.ios-simple [hidden],.ios-help [hidden]{display:none!important}.install-step details{margin-top:12px}.install-step details summary{cursor:pointer;font-weight:600}
+</style>
+<div class="ios-simple">
+<div class="install-step"><div class="step-label">ШАГ 1 ИЗ 3</div><h3>Установи Scriptable</h3><a class="button" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a><p>Уже установлен? Переходи к шагу 2.</p></div>
+<div class="install-step"><div class="step-label">ШАГ 2 ИЗ 3</div><h3>Установи расписание</h3>
+<div data-install-profile="physics"><a class="button" href="./RoseSchedule.scriptable" download="RoseSchedule.scriptable">Скачать расписание</a></div>
+<div data-install-profile="social" hidden><a class="button" href="./soc-eco/RoseSchedule.scriptable" download="RoseSchedule-Social.scriptable">Скачать расписание</a></div>
+<p>Открой скачанный файл → «Поделиться» → Scriptable. Затем запусти Rose Schedule.</p>
+<details><summary>Не получается открыть файл?</summary><p>Открой эту страницу в Safari, скачай файл и найди его в приложении «Файлы», в папке «Загрузки». Если Scriptable не виден в меню «Поделиться», нажми «Ещё» или используй запасной способ ниже.</p></details></div>
+<div class="install-step"><div class="step-label">ШАГ 3 ИЗ 3</div><h3>Добавь виджет</h3><details><summary>Показать 4 простых действия</summary><p>1. Зажми пустое место на рабочем экране.</p><p>2. Нажми «Изменить» → «Добавить виджет» (или «+»).</p><p>3. Найди Scriptable и выбери средний виджет.</p><p>4. Зажми виджет → «Изменить виджет» → Script → выбери <strong class="install-name">Rose Schedule</strong>.</p><figure class="setup-figure"><div class="setup-row"><span>Script</span><strong class="install-name">Rose Schedule</strong><span aria-hidden="true">›</span></div></figure></details></div>
+</div>
+<details class="ios-help"><summary>Проблемы с установкой? Запасной способ</summary><p>Скопируй код, открой Scriptable, нажми «+», вставь код, назови скрипт <strong class="install-name">Rose Schedule</strong> и нажми × для сохранения. Затем запусти его.</p>
+<div data-install-profile="physics"><button class="button" id="copy-physics" disabled>Загрузка кода…</button><p id="status-physics" class="status" role="status"></p><details id="fallback-physics"><summary>Код для ручного копирования</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">Открыть код на GitHub</a></details></div>
+<div data-install-profile="social" hidden><button class="button" id="copy-social" disabled>Загрузка кода…</button><p id="status-social" class="status" role="status"></p><details id="fallback-social"><summary>Код для ручного копирования</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">Открыть код на GitHub</a></details></div>
+<a class="button secondary" href="scriptable:///">Открыть Scriptable</a></details>
 </section>
 <section class="card lock-guide" id="iphone-lock">
 <div><h2>Виджет на экране блокировки</h2>
@@ -496,7 +489,7 @@ installProfile.addEventListener('change', () => {
     panel.hidden = panel.dataset.installProfile !== installProfile.value;
   });
   document.querySelectorAll('.install-name').forEach(label => {
-    label.textContent = social ? 'Rose Schedule Соц-эко' : 'Rose Schedule';
+    label.textContent = social ? 'Rose Schedule Social' : 'Rose Schedule';
   });
   document.querySelector('#lock-subject').textContent = social ? 'История (профиль)' : 'Физика проф.';
   document.querySelector('#lock-icon').setAttribute('href',social ? '#ic-history' : '#ic-atom');
