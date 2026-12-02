@@ -135,8 +135,46 @@ header{height:66px;padding:0 0 16px}
 .ios-guide h2,.lock-guide h2{font-size:clamp(23px,3vw,32px)}
 .ios-picker{display:grid;gap:4px;width:fit-content;margin:12px 0 18px;font-size:14px;color:#664558}
 .ios-picker select{font:600 16px system-ui;color:#442638;background:#fff9fb;border:1px solid #c9aeb9;border-radius:10px;padding:8px;min-height:44px}
-.ios-steps>li+li{margin-top:16px}.ios-steps [data-install-profile]{margin-top:10px}
-.setup-figure{margin:12px 0 0}.setup-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #ebd8df;border-radius:12px;background:#fff6fa;font-size:14px}.setup-row strong{margin-left:auto;text-align:right}.setup-figure figcaption{color:var(--muted);font-size:12px;margin:4px 2px}
+.ios-simple{display:grid;gap:12px;margin-top:0}.ios-simple .install-step{padding:18px;border:1px solid #b9899840;border-radius:20px;background:#b9899810}.install-step .step-label{font-size:11px;letter-spacing:.1em;opacity:.7;font-weight:700}.install-step h3{margin:6px 0 8px;font-size:20px}.install-step p{margin:8px 0;font-size:14px;line-height:1.45}.install-step .button{display:flex;width:100%;justify-content:center;text-align:center;margin:10px 0 0}.ios-help{margin-top:16px;padding:12px 0}.ios-help summary{cursor:pointer;font-size:14px}.ios-simple [hidden],.ios-help [hidden]{display:none!important}.install-step details{margin-top:12px}.install-step details summary{cursor:pointer;font-weight:600}
+.video-guide{margin:0 0 20px}
+.video-guide>summary{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,29%,240px);align-items:center;
+  gap:clamp(10px,3vw,32px);padding:clamp(12px,2.4vw,25px);
+  border-radius:20px;background:#f2e4e9;color:#3e2834;list-style:none;
+  transition:background-color .2s ease;
+}
+.video-guide>summary::-webkit-details-marker{display:none}
+.video-guide>summary::marker{content:""}
+.video-guide>summary:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+@media(hover:hover){.video-guide>summary:hover{background:#ecd9e1}}
+.video-guide-title,.video-guide-subtitle{display:block}
+.video-guide-title{
+  font-size:clamp(1.125rem,4vw,2rem);font-weight:700;line-height:1.13;letter-spacing:-.025em;
+}
+.video-guide-subtitle{margin-top:5px;font-size:clamp(.875rem,2.6vw,1.0625rem);line-height:1.3;color:#644b59}
+.video-guide-art{
+  position:relative;display:grid;place-items:center;min-height:68px;aspect-ratio:1.65;
+  overflow:hidden;border-radius:13px;background:#301c28;
+}
+.video-guide-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video-guide-icon{
+  position:relative;display:grid;place-items:center;width:44px;height:44px;
+  color:#633951;background:#fff3f8;border-radius:50%;
+}
+.video-guide-icon svg{width:20px;height:20px}
+.video-guide-icon .close-icon,.video-guide[open] .play-icon{display:none}
+.video-guide[open] .close-icon{display:block}
+.video-guide-panel{padding-top:14px;text-align:center}
+.video-guide[open] .video-guide-panel{animation:video-reveal .28s ease-out both}
+@keyframes video-reveal{from{opacity:0;transform:translateY(-7px)}}
+.video-guide video{
+  display:block;width:min(100%,20rem);width:min(100%,20rem,41svh);height:auto;aspect-ratio:6/13;
+  margin:0 auto;border-radius:15px;object-fit:contain;background:#221b22;
+}
+.video-guide-note,.video-guide-error{margin:12px 0 0;font-size:.875rem;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){
+  .video-guide>summary{transition:none}.video-guide[open] .video-guide-panel{animation:none}
+}
 .lock-guide{display:grid;grid-template-columns:1fr minmax(205px,.62fr);gap:18px;align-items:center}
 .lock-preview{margin:0;display:grid;justify-items:center;padding:12px 10px 24px;color:#fff4f8;border-radius:20px;background:radial-gradient(ellipse at 68% 32%,#8d4464,#30162b 72%);text-align:left}
 .lock-clock{font:650 clamp(38px,7vw,64px)/1.1 system-ui;letter-spacing:-.08em;margin-bottom:8px}
@@ -178,19 +216,39 @@ header{height:66px;padding:0 0 16px}
 <h2>Установка на iPhone</h2>
 <label class="ios-picker" for="install-profile">Твой профиль
 <select id="install-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
-<style>
-.ios-simple{display:grid;gap:12px;margin-top:18px}.ios-simple .install-step{padding:18px;border:1px solid #b9899840;border-radius:20px;background:#b9899810}.install-step .step-label{font-size:11px;letter-spacing:.1em;opacity:.7;font-weight:700}.install-step h3{margin:6px 0 8px;font-size:20px}.install-step p{margin:8px 0;font-size:14px;line-height:1.45}.install-step .button{display:flex;width:100%;justify-content:center;text-align:center;margin:10px 0 0}.ios-help{margin-top:16px;padding:12px 0}.ios-help summary{cursor:pointer;font-size:14px}.ios-simple [hidden],.ios-help [hidden]{display:none!important}.install-step details{margin-top:12px}.install-step details summary{cursor:pointer;font-weight:600}
-</style>
+<details class="video-guide" id="iphone-video-guide">
+  <summary aria-controls="iphone-video-panel">
+    <span>
+      <span class="video-guide-title">Установка за минуту</span>
+      <span class="video-guide-subtitle">Просто повторяй действия из видео</span>
+    </span>
+    <span class="video-guide-art" aria-hidden="true">
+      <img src="./assets/rose-schedule-cover.webp" width="460" height="336" alt="" loading="lazy" decoding="async">
+      <span class="video-guide-icon">
+        <svg class="play-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.53-.85l11 7a1 1 0 0 1 0 1.7l-11 7A1 1 0 0 1 8 19z"/></svg>
+        <svg class="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+    </span>
+  </summary>
+  <div class="video-guide-panel" id="iphone-video-panel">
+    <video controls playsinline preload="none" width="576" height="1248"
+      data-src="./assets/rose-schedule-iphone.mp4" data-poster="./assets/rose-schedule-poster.webp"
+      aria-label="Видеогайд по установке Rose Schedule на iPhone"></video>
+    <p class="video-guide-note" data-install-profile="social" hidden>В видео показана установка для «Физмата». Для «Соц-эко» используй кнопку «Скачать расписание» в шаге 2.</p>
+    <p class="video-guide-error" role="status" hidden>Не удалось загрузить видео. <a href="./assets/rose-schedule-iphone.mp4">Открыть MP4</a></p>
+    <noscript><p><a href="./assets/rose-schedule-iphone.mp4">Открыть видео MP4</a></p></noscript>
+  </div>
+</details>
 <div class="ios-simple">
-<div class="install-step"><div class="step-label">ШАГ 1 ИЗ 3</div><h3>Установи Scriptable</h3><a class="button" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a><p>Уже установлен? Переходи к шагу 2.</p></div>
+<div class="install-step"><div class="step-label">ШАГ 1 ИЗ 3</div><h3>Установи Scriptable</h3><a class="button" href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store</a></div>
 <div class="install-step"><div class="step-label">ШАГ 2 ИЗ 3</div><h3>Установи расписание</h3>
-<div data-install-profile="physics"><a class="button" href="https://www.icloud.com/shortcuts/d2a4775a77384d69adb87b528c2f9fbb">Установить Rose Schedule</a><p>Нажми «Добавить быструю команду», затем запусти её и разреши сохранение файла. Открой Rose Schedule в Scriptable.</p></div>
+<div data-install-profile="physics"><a class="button" href="https://www.icloud.com/shortcuts/d2a4775a77384d69adb87b528c2f9fbb">Установить Rose Schedule</a><p>Добавь и запусти быструю команду. Подтверди оба разрешения.</p></div>
 <div data-install-profile="social" hidden><a class="button" href="./soc-eco/RoseSchedule.scriptable" download="RoseSchedule-Social.scriptable">Скачать расписание</a></div>
-<p data-install-profile="social" hidden>Открой скачанный файл → «Поделиться» → Scriptable. Затем запусти Rose Schedule Social.</p>
-<details><summary>Не получается открыть файл?</summary><p>Открой эту страницу в Safari, скачай файл и найди его в приложении «Файлы», в папке «Загрузки». Если Scriptable не виден в меню «Поделиться», нажми «Ещё» или используй запасной способ ниже.</p></details></div>
-<div class="install-step"><div class="step-label">ШАГ 3 ИЗ 3</div><h3>Добавь виджет</h3><details><summary>Показать 4 простых действия</summary><p>1. Зажми пустое место на рабочем экране.</p><p>2. Нажми «Изменить» → «Добавить виджет» (или «+»).</p><p>3. Найди Scriptable и выбери средний виджет.</p><p>4. Зажми виджет → «Изменить виджет» → Script → выбери <strong class="install-name">Rose Schedule</strong>.</p><figure class="setup-figure"><div class="setup-row"><span>Script</span><strong class="install-name">Rose Schedule</strong><span aria-hidden="true">›</span></div></figure></details></div>
+<p data-install-profile="social" hidden>Открой скачанный файл и выбери Scriptable в меню «Поделиться». Затем запусти Rose Schedule Social.</p>
+<details><summary>Не получается открыть файл?</summary><p>В Safari скачай файл и открой «Файлы» → «Загрузки». В меню «Поделиться» выбери Scriptable или найди его через «Ещё».</p></details></div>
+<div class="install-step"><div class="step-label">ШАГ 3 ИЗ 3</div><h3>Добавь виджет</h3><details><summary>Короткая подсказка</summary><p>Зажми пустое место на экране «Домой» и через меню «Изменить» добавь средний виджет Scriptable. В поле Script выбери <strong class="install-name">Rose Schedule</strong>.</p></details></div>
 </div>
-<details class="ios-help"><summary>Проблемы с установкой? Запасной способ</summary><p>Скопируй код, открой Scriptable, нажми «+», вставь код, назови скрипт <strong class="install-name">Rose Schedule</strong> и нажми × для сохранения. Затем запусти его.</p>
+<details class="ios-help"><summary>Проблемы с установкой? Запасной способ</summary><p>Скопируй код и вставь его в новый скрипт Scriptable. Назови скрипт <strong class="install-name">Rose Schedule</strong>, сохрани и запусти.</p>
 <div data-install-profile="physics"><button class="button" id="copy-physics" disabled>Загрузка кода…</button><p id="status-physics" class="status" role="status"></p><details id="fallback-physics"><summary>Код для ручного копирования</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">Открыть код на GitHub</a></details></div>
 <div data-install-profile="social" hidden><button class="button" id="copy-social" disabled>Загрузка кода…</button><p id="status-social" class="status" role="status"></p><details id="fallback-social"><summary>Код для ручного копирования</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">Открыть код на GitHub</a></details></div>
 <a class="button secondary" href="scriptable:///">Открыть Scriptable</a></details>
@@ -482,6 +540,22 @@ function setup(id,name,folder){
   });
   return load();
 }
+const videoGuide = document.querySelector('#iphone-video-guide');
+const guideVideo = videoGuide.querySelector('video');
+videoGuide.addEventListener('toggle', () => {
+  if (!videoGuide.open) {
+    guideVideo.pause();
+    return;
+  }
+  if (!guideVideo.hasAttribute('src')) {
+    guideVideo.poster = guideVideo.dataset.poster;
+    guideVideo.src = guideVideo.dataset.src;
+  }
+});
+guideVideo.addEventListener('error', () => {
+  videoGuide.querySelector('.video-guide-error').hidden = false;
+});
+
 const installProfile = document.querySelector('#install-profile');
 installProfile.addEventListener('change', () => {
   const social = installProfile.value === 'social';
