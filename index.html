@@ -180,13 +180,17 @@ header{height:66px;padding:0 0 16px}
 <select id="install-profile"><option value="physics">Физмат</option><option value="social">Соц-эко</option></select></label>
 <ol class="steps ios-steps">
 <li><b>Установи Scriptable.</b> <a href="https://apps.apple.com/app/scriptable/id1405459188">Открыть App Store ↗</a></li>
-<li><b>Создай скрипт.</b> Скопируй код, открой Scriptable, нажми «+» и вставь его. Назови скрипт <strong class="install-name">Rose Schedule</strong> и запусти один раз.
+<li><b>Импортируй готовый скрипт.</b> Скачай файл, открой его в «Файлах» → «Поделиться» → Scriptable. После импорта запусти скрипт один раз. Если импорт не работает, используй ручную установку ниже.
   <div data-install-profile="physics">
+    <a class="button" href="./RoseSchedule.scriptable" download="RoseSchedule.scriptable">Скачать готовый скрипт</a>
+    <p class="muted">Запасной способ: скопируй код, вставь в новый скрипт, назови его как указано ниже и нажми × для сохранения.</p>
     <button class="button" id="copy-physics" disabled>Загрузка кода…</button>
     <p id="status-physics" class="status" role="status"></p>
     <details id="fallback-physics"><summary>Код для ручного копирования</summary><textarea id="code-physics" readonly aria-label="Код Физмат" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/RoseSchedule.js">Открыть код на GitHub</a></details>
   </div>
   <div data-install-profile="social" hidden>
+    <a class="button" href="./soc-eco/RoseSchedule.scriptable" download="RoseSchedule.scriptable">Скачать готовый скрипт</a>
+    <p class="muted">Запасной способ: скопируй код, вставь в новый скрипт, назови его как указано ниже и нажми × для сохранения.</p>
     <button class="button" id="copy-social" disabled>Загрузка кода…</button>
     <p id="status-social" class="status" role="status"></p>
     <details id="fallback-social"><summary>Код для ручного копирования</summary><textarea id="code-social" readonly aria-label="Код Соц-эко" spellcheck="false"></textarea><a href="https://github.com/kait1x/rose-schedule/blob/main/soc-eco/RoseSchedule.js">Открыть код на GitHub</a></details>
