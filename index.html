@@ -480,7 +480,7 @@ function setup(id,name,folder){
     let copied=false;
     try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code);copied=true}}catch(e){}
     if(!copied){selectCode();try{copied=document.execCommand('copy')}catch(e){}}
-    if(copied){button.textContent='Код скопирован ✓';say('Открой Scriptable и вставь код.','ok')}
+    if(copied){button.textContent='Код скопирован ✓';say('Открой Scriptable, вставь код и нажми «×» в правом верхнем углу для сохранения.','ok')}
     else{selectCode();say('Выдели код и нажми «Копировать».','err')}
   });
   return load();

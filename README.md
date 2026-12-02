@@ -14,7 +14,7 @@
 ## 📱 iOS
 
 1. Установи [Scriptable](https://apps.apple.com/app/scriptable/id1405459188).
-2. Скопируй в него [`RoseSchedule.js`](RoseSchedule.js) и запусти один раз.
+2. Скопируй в него [`RoseSchedule.js`](RoseSchedule.js) и нажми «×» в правом верхнем углу Scriptable, чтобы сохранить скрипт. Затем запусти его один раз.
 3. Добавь виджет Scriptable на экран и выбери в нём скрипт Rose Schedule.
 
 Подробности про OTA-обновления в [README.txt](README.txt).
