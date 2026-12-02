@@ -253,3 +253,25 @@ footer { margin-top: 15px; }
   .terrarium { height: clamp(161px, 49vw, 187px); }
   .stage-hint { line-height: 1.35; }
 }
+
+/* Rosie's night garden: a distinct scenic frame, rather than a radial placeholder. */
+.terrarium {
+  --sky: #2e233d; --low-sky: #a16887; --moss: #493450;
+  background: radial-gradient(ellipse at 57% 74%, #d699aa 0%, transparent 63%),
+    linear-gradient(163deg, #322341 0%, var(--sky) 36%, var(--low-sky) 77%, var(--moss) 100%);
+  border-color: #dca5c09e; box-shadow: inset 0 0 16px #21152c5c, 0 2px 0 #98768a49;
+}
+[data-stage="1"] .terrarium { --sky: #4d3043; --low-sky: #b88483; --moss: #593742; }
+[data-stage="2"] .terrarium { --sky: #462b51; --low-sky: #a879a4; --moss: #55354e; }
+[data-stage="3"] .terrarium { --sky: #352555; --low-sky: #9a83bd; --moss: #4d3b6a; }
+.terrarium::before { z-index: 0; width: 100%; aspect-ratio: auto; height: 100%; inset: 0; border: 0; border-radius: 0; box-shadow: none; opacity: .70;
+  background: radial-gradient(circle at 11% 28%,#ffefc8 0 1px,transparent 2px),radial-gradient(circle at 26% 13%,#fdecdf 0 1px,transparent 2px),radial-gradient(circle at 45% 19%,#fdecdf 0 1px,transparent 2px),radial-gradient(circle at 73% 13%,#fdecdf 0 1px,transparent 2px),radial-gradient(circle at 91% 45%,#fdecdf 0 1px,transparent 2px),radial-gradient(circle at 78% 48%,#fdecdf 0 1px,transparent 2px),radial-gradient(circle at 20% 53%,#fdecdf 0 1px,transparent 2px);
+}
+.terrarium::after { display: none; }
+.room-label { color: #fff0e7; }
+.room-label i { background: #f5c3ba; }
+.room-horizon { z-index: 0; inset: 65% -8% auto; width: 117%; height: 56%; border: 0; background: #a26c8d; transform: rotate(-6deg); }
+.room-moon { z-index: 0; position: absolute; right: 14%; top: 16%; width: clamp(23px, 10%, 46px); aspect-ratio: 1; border-radius: 50%; background: #ffe8b9; box-shadow: 0 0 22px #ffdb9f65; }
+.room-meadow { position: absolute; z-index: 0; inset: 81% -11% auto -10%; height: 41%; border-radius: 50%; background: #604366; transform: rotate(5deg); }
+.room-coordinate, .spark, .spark-two, .spark-three, .bloom { color: #ffddc8; }
+.pet { z-index: 2; filter: drop-shadow(0 10px 8px #24132f70); }

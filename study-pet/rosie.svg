@@ -1,35 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="370" height="320" viewBox="0 0 370 320" fill="none">
-  <defs>
-    <linearGradient id="body" x1="119" y1="68" x2="249" y2="252" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd9d8"/><stop offset="1" stop-color="#f19aa6"/></linearGradient>
-    <linearGradient id="petals" x1="146" y1="15" x2="207" y2="99" gradientUnits="userSpaceOnUse"><stop stop-color="#ffb5b7"/><stop offset="1" stop-color="#d86482"/></linearGradient>
-    <linearGradient id="leaf" x1="147" y1="40" x2="187" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#b1ca9f"/><stop offset="1" stop-color="#749d77"/></linearGradient>
-    <linearGradient id="book" x1="114" y1="182" x2="245" y2="265" gradientUnits="userSpaceOnUse"><stop stop-color="#a0679a"/><stop offset="1" stop-color="#68426e"/></linearGradient>
-    <linearGradient id="pages" x1="134" y1="177" x2="154" y2="223" gradientUnits="userSpaceOnUse"><stop stop-color="#fff5df"/><stop offset="1" stop-color="#eacdb8"/></linearGradient>
-    <radialGradient id="cheek"><stop stop-color="#ed7f91" stop-opacity=".85"/><stop offset="1" stop-color="#ed7f91" stop-opacity="0"/></radialGradient>
-  </defs>
-  <ellipse cx="187" cy="274" rx="112" ry="15" fill="#8b536a" opacity=".14"/>
-  <ellipse cx="187" cy="272" rx="80" ry="9" fill="#8b536a" opacity=".16"/>
-  <path d="M228 236c26 1 46-10 55-29 12 23-5 44-28 48-11 2-23 0-35-5" fill="#ee9ba5" stroke="#975761" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M121 233c-11 20-10 39 15 39 15 0 26-9 36-16m55-23c13 20 12 39-12 39-16 0-26-8-37-15" fill="#ed99a7" stroke="#975761" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M133 259l-1 6m10-4 1 6m68-6-1 6m10-8 2 6" stroke="#975761" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
-  <path d="M126 119c-31-7-43-28-39-45 19-1 38 7 52 24m97 21c31-7 43-28 39-45-19-1-38 7-52 24" fill="#f3a5af" stroke="#975761" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M101 84c15 2 24 8 34 19m128-19c-15 2-24 8-34 19" stroke="#d5788b" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M179 83c-32 1-65 12-84 37-21 28-21 67-6 93 16 28 57 42 95 42 41 0 81-13 96-45 13-27 12-68-10-94-22-25-57-33-91-33Z" fill="url(#body)" stroke="#975761" stroke-width="2.8"/>
-  <path d="M107 132c13-18 33-27 56-30m-50 128c14 10 34 15 52 16" stroke="#fff1e9" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"/>
-  <path d="M175 90c0-16-2-26 5-44" stroke="#6e946f" stroke-width="4" stroke-linecap="round"/>
-  <path d="M180 87c-31 6-54-9-53-33 24-5 45 4 53 33Z" fill="url(#leaf)" stroke="#557b60" stroke-width="2.2"/>
-  <path d="M177 85c25 8 52-5 55-28-20-10-42 2-55 28Z" fill="url(#leaf)" stroke="#557b60" stroke-width="2.2"/>
-  <path d="M137 63c13 4 23 10 31 16m25 0c11-8 19-13 29-16" stroke="#eef3cd" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-  <path d="M182 65c-15 3-33-6-34-18-1-10 8-16 17-15-6-12 1-23 11-24 8-1 14 4 17 10 7-7 19-3 23 5 4 6 1 13-2 17 11 1 17 9 14 17-4 10-17 13-27 11-5 5-14 3-19-3Z" fill="url(#petals)" stroke="#a9576d" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M165 42c7 0 13 3 19 9 3-6 8-11 14-13 9-3 14 2 13 8-2 10-14 13-24 13-10-1-19-5-22-11m25-21c4-5 10-6 15-3" stroke="#ffdad5" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-  <ellipse cx="129" cy="169" rx="22" ry="16" fill="url(#cheek)"/>
-  <ellipse cx="239" cy="169" rx="22" ry="16" fill="url(#cheek)"/>
-  <path d="M138 148c0-5 4-9 8-9 5 0 8 4 8 9v4c0 5-3 9-8 9-4 0-8-4-8-9v-4Zm76 0c0-5 4-9 8-9 5 0 8 4 8 9v4c0 5-3 9-8 9-4 0-8-4-8-9v-4Z" fill="#563449"/>
-  <circle cx="147" cy="146" r="2.3" fill="#fff5ed"/><circle cx="223" cy="146" r="2.3" fill="#fff5ed"/>
-  <path d="M175 159c4 6 14 7 18 0" stroke="#733f54" stroke-width="2.8" stroke-linecap="round"/>
-  <path d="M121 183c19-4 45 2 63 17 18-15 44-21 63-17l6 7-6 50-63 17-63-17-6-50 6-7Z" fill="url(#book)" stroke="#613952" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="M123 183c22-5 44 2 61 14 17-12 39-19 61-14l-5 40-56 17-56-17-5-40Z" fill="url(#pages)" stroke="#a67c7c" stroke-width="1.8" stroke-linejoin="round"/>
-  <path d="M184 198v58m-55-27c17 3 33 8 50 16m59-16c-17 3-33 8-50 16" stroke="#f4d0d5" stroke-width="1.8" stroke-linecap="round" opacity=".78"/>
-  <path d="M137 193c13 0 25 4 37 10m-37-2c13 1 25 4 37 10m-37-2c13 1 25 4 37 10m57-26c-13 0-25 4-37 10m37-2c-13 1-25 4-37 10m37-2c-13 1-25 4-37 10" stroke="#ba8491" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
-  <path d="M108 186c-11 9-8 23 2 27 9 4 19 0 23-7 3-6-1-12-7-13l-6 1 1-5c0-4-6-7-13-3Zm152 0c11 9 8 23-2 27-9 4-19 0-23-7-3-6 1-12 7-13l6 1-1-5c0-4 6-7 13-3Z" fill="url(#body)" stroke="#975761" stroke-width="2.4" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 320" width="370" height="320" fill="none">
+<defs>
+ <linearGradient id="fur" x1="89" y1="98" x2="268" y2="276" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe9da"/><stop offset=".49" stop-color="#f6b7b6"/><stop offset="1" stop-color="#ce6d9d"/></linearGradient>
+ <linearGradient id="tail" x1="231" y1="204" x2="339" y2="142" gradientUnits="userSpaceOnUse"><stop stop-color="#ad5d94"/><stop offset=".56" stop-color="#e990ac"/><stop offset="1" stop-color="#ffd9c5"/></linearGradient>
+ <linearGradient id="petal" x1="160" y1="45" x2="221" y2="97" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe0d5"/><stop offset=".55" stop-color="#eb8da9"/><stop offset="1" stop-color="#ab537f"/></linearGradient>
+ <linearGradient id="ear" x1="124" y1="71" x2="167" y2="143" gradientUnits="userSpaceOnUse"><stop stop-color="#a65786"/><stop offset="1" stop-color="#fba8af"/></linearGradient>
+ <linearGradient id="book" x1="151" y1="226" x2="231" y2="262" gradientUnits="userSpaceOnUse"><stop stop-color="#82648b"/><stop offset="1" stop-color="#482d54"/></linearGradient>
+ <radialGradient id="blush"><stop stop-color="#e9899b" stop-opacity=".8"/><stop offset="1" stop-color="#e9899b" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="206" cy="281" rx="112" ry="13" fill="#38213d" opacity=".2"/>
+<ellipse cx="193" cy="283" rx="68" ry="7" fill="#38213d" opacity=".2"/>
+<!-- Curled fox tail and pale feathered tip -->
+<path d="M213 255c19-39 49-19 78-45 18-16 20-44 3-58-9-8-21-12-36-12 24-18 54-13 72 3 23 20 27 49 17 75-15 39-61 65-121 58z" fill="url(#tail)" stroke="#62385b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M292 151c-8-6-19-10-34-11 24-18 54-13 72 3 12 10 19 22 22 36-10 4-24 1-31-9l-11 4-3-12-10 3z" fill="#fff0d8"/>
+<path d="M278 241c31-10 56-36 59-56" stroke="#ffcfce" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+<!-- Paws, ruff, and soft pointed ears -->
+<path d="M155 222c-22 8-39 31-34 49 4 14 34 13 57 1 12 6 28 7 43 3 28 14 53 8 54-8 1-18-16-37-38-44z" fill="url(#fur)" stroke="#693b60" stroke-width="4" stroke-linejoin="round"/>
+<path d="M131 266c4 3 8 4 13 3m102-2c4 1 7 2 11 1" stroke="#a35879" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M132 131c-23-12-40-39-42-82 27 4 53 19 68 42m68 4c17-24 41-39 67-46-1 34-14 66-33 87" fill="url(#fur)" stroke="#693b60" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M108 70c16 6 29 19 39 35l-13 16c-13-9-25-29-26-51Zm166 0c-16 7-29 19-39 35l13 17c15-12 24-32 26-52Z" fill="url(#ear)"/>
+<path d="M153 101c24-12 56-14 78-4 29 12 48 32 52 61 2 15-2 23-6 31l12 4-17 15 7 8c-17 18-44 32-81 34-40 2-75-10-97-32l5-8-17-13 11-7c-8-18-6-39 4-55 10-16 28-26 49-34Z" fill="url(#fur)" stroke="#693b60" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M101 180c16 8 37 15 60 4 12-5 25-7 33 4 10-12 24-12 35-8 18 5 34 6 53-2l-8 13 13 5-16 13 5 7c-16 16-43 29-76 31-39 2-74-9-95-30l6-8-15-12 12-7Z" fill="#fff0e0"/>
+<path d="M119 137c14-11 28-17 42-19m72-5c11 5 21 12 29 22" stroke="#fff4e5" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+<ellipse cx="136" cy="183" rx="17" ry="10" fill="url(#blush)"/>
+<ellipse cx="243" cy="185" rx="17" ry="10" fill="url(#blush)"/>
+<!-- Eyes, nose and freckles -->
+<path d="M147 164c5-9 13-9 19-2m53 0c6-8 15-8 21 0" stroke="#5b354e" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M190 179c2-3 9-3 11 0-1 4-4 5-6 5-2 0-4-2-5-5Z" fill="#5b354e"/>
+<path d="M195 184c0 5-4 7-9 5m9-5c0 5 5 7 9 5" stroke="#623851" stroke-width="2.3" stroke-linecap="round"/>
+<path d="M126 182l3 1m8-1 3 1m99-1 3-1m8 0 3-1" stroke="#b56a7e" stroke-width="2.5" stroke-linecap="round"/>
+<!-- A rose-bud crown, off centre -->
+<path d="M191 108c0-20 0-30 3-49" stroke="#5f795d" stroke-width="5" stroke-linecap="round"/>
+<path d="M193 102c-24 5-37-8-42-20 17-1 34 6 42 20Zm4-3c10-15 29-19 40-15-7 13-25 18-40 15Z" fill="#91a677" stroke="#61775e" stroke-width="2.6"/>
+<path d="M174 79c-14-11-14-28 0-35 10-4 18 1 23 8 5-8 16-11 23-5 9 7 8 16 0 24-9 10-23 16-45 8Z" fill="url(#petal)" stroke="#844167" stroke-width="3"/>
+<path d="M181 53c-7 9-1 18 10 19 9 0 15-5 19-13-2 13-10 17-21 16" stroke="#ffe6dd" stroke-width="2.8" stroke-linecap="round"/>
+<!-- Tiny field journal and brass clasp -->
+<path d="M139 216c15-7 36-5 57 5 16-10 39-12 57-5l-6 36-51 17-53-17z" fill="url(#book)" stroke="#57374f" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M143 214c18-6 36-2 53 6 15-8 35-12 52-6l-5 32-47 15-48-15z" fill="#fff0d2" stroke="#aa7786" stroke-width="2.2"/>
+<path d="M196 220v40m-39-37c13 0 22 4 31 7m-30-2 25 8m23-7c9-3 20-6 31-7m-28 13 24-9" stroke="#c98c9c" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M208 217l9-3-2 20-3-3-6 6z" fill="#cc7896"/>
+<path d="M144 230c-13-8-19-1-19 7 0 9 14 13 22 10 7-3 7-11-3-17Zm104 1c13-8 20-1 20 7 0 8-13 13-22 10-6-3-7-11 2-17Z" fill="url(#fur)" stroke="#8a4b72" stroke-width="3" stroke-linecap="round"/>
+<path d="M311 113v22m-11-11h22M49 173v14m-7-7h14" stroke="#ffe9bf" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="66" cy="142" r="2.5" fill="#ffdfca"/><circle cx="332" cy="231" r="2.5" fill="#ffdfca"/>
 </svg>
