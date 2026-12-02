@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 17
-module.exports = { api: 1, version: 17, run: async function(options = {}) {
-// Rose Schedule 0.6.2 • iOS Scriptable
+// RoseSchedule OTA core, release 18
+module.exports = { api: 1, version: 18, run: async function(options = {}) {
+// Rose Schedule 0.6.3 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -223,7 +223,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   if(small)drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.6.2',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.6.3',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent);r.size=new Size(0,14);
@@ -326,7 +326,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.6.2',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.6.3',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -336,7 +336,7 @@ function buildWidget(now,family) {
     const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.6.2',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.6.3',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -432,8 +432,8 @@ async function homeworkMenu(){
   const result=await w.evaluateJavaScript('window.exportHomework()');
   if(result&&result.changes){for(const [date,day] of Object.entries(result.changes))personal[date]={...(personal[date]||{}),...day};saveJSON(homeworkPath,personal);saveJSON(donePath,result.done||{});await loadData();}
 }
-const RELEASE=17;
-const WHATS_NEW='0.6.2 · Домашние задания\n\nЛичные задания и отметки выполнения работают с удалённым расписанием.\n\n0.5.9 · Время звонка\n\nВиджет показывает точное время начала или конца урока.\n\n0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=18;
+const WHATS_NEW='0.6.3 · Домашние задания\n\nЛичные задания и отметки выполнения работают с удалённым расписанием.\n\n0.5.9 · Время звонка\n\nВиджет показывает точное время начала или конца урока.\n\n0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -446,7 +446,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.6.2 (API 1)',
+    'Ядро: 0.6.3 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -507,7 +507,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.6.2';
+const OTA_DISPLAY_RELEASE='0.6.3';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -604,23 +604,20 @@ async function installationGuide(){
   }
 }
 async function menu(){
-  if(!settings.onboardingDone&&!settings.seenRelease){await installationGuide();return;}
   while(true){
-    const n=await choose("Rose Schedule · Физмат",'Расписание готово · '+OTA_DISPLAY_RELEASE,
-      ['Как добавить виджет','Расписание недели','Предпросмотр','Настройки','Домашние задания','Оценки']);
+    const n=await choose("Rose Schedule · Физмат",'Версия '+OTA_DISPLAY_RELEASE,['Настройки','Домашние задания','Калькулятор оценок']);
     if(n<0)return;
     try{
-      if(n===0)await installationGuide();
-      if(n===1){const week=await choose('Расписание','',['Текущая неделя','Следующая неделя']);if(week>=0)await showWeek(week);}
-      if(n===2){const f=await choose('Предпросмотр','Размер виджета',['Средний','Маленький','Большой','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
-      if(n===3){await advancedMenu();return;}if(n===4)await homeworkMenu();if(n===5)await gradesMenu();
+      if(n===0){await advancedMenu();return;}
+      if(n===1)await homeworkMenu();
+      if(n===2)await gradesMenu();
     }catch(e){await info('Ошибка',String(e));}
   }
 }
 
 async function advancedMenu(){
   while(true){
-    const n=await choose('Rose Schedule 0.6.2',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии']);
+    const n=await choose('Rose Schedule 0.6.3',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии','Как добавить виджет','Изменить источник OTA']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -636,6 +633,8 @@ async function advancedMenu(){
       if(n===11)await info('Что нового',WHATS_NEW);
       if(n===12)await diagnostics();
       if(n===13&&await checkVersionInMenu())return;
+      if(n===14)await installationGuide();
+      if(n===15){if(typeof options.configure==='function'){await options.configure();return;}await info('Источник OTA','Для изменения источника открой меню старого загрузчика или обнови установщик.');}
     }catch(e){await info('Ошибка',String(e));}
   }
 }
@@ -645,9 +644,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.2',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.3',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.2',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.3',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
