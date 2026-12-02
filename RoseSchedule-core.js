@@ -1,6 +1,6 @@
-// RoseSchedule OTA core, release 18
-module.exports = { api: 1, version: 18, run: async function(options = {}) {
-// Rose Schedule 0.6.3 • iOS Scriptable
+// RoseSchedule OTA core, release 19
+module.exports = { api: 1, version: 19, run: async function(options = {}) {
+// Rose Schedule 0.6.4 • iOS Scriptable
 // Средний виджет. Расписание повторяется каждую неделю.
 // Для изменений редактируй WEEK, TIMES и PALETTE ниже.
 
@@ -223,7 +223,7 @@ function mainLesson(parent,state,small){
   }
   parent.addSpacer();
   if(small)drawProgress(parent,state);
-  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.6.3',9,'medium',PALETTE.soft);}
+  if(small){parent.addSpacer(3);text(parent,'До '+state.same[state.same.length-1].end+' · 0.6.4',9,'medium',PALETTE.soft);}
 }
 function dayFooter(parent,state){
   const r=row(parent);r.size=new Size(0,14);
@@ -326,7 +326,7 @@ function buildWidget(now,family) {
   if(settings.solid)w.backgroundColor=new Color(PALETTE.dark);else w.backgroundGradient=g;
   w.setPadding(10,12,10,12);w.spacing=0;
   if (!state.main) {
-    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.6.3',9,'medium',PALETTE.soft);
+    w.addSpacer(); text(w,'✦ Свободное время',18,'bold'); text(w,'Нет занятий в ближайшие дни',12,'medium',PALETTE.soft,2); w.addSpacer(); text(w,'0.6.4',9,'medium',PALETTE.soft);
   } else if (family==='small') {
     const body=col(w); mainLesson(body,state,true);
   } else {
@@ -336,7 +336,7 @@ function buildWidget(now,family) {
     const header=row(w);header.size=new Size(0,14);
     text(header,DAYS[now.getDay()].toUpperCase()+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1),10,'bold',PALETTE.soft);
     header.addSpacer();
-    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.6.3',10,'bold',PALETTE.soft);
+    text(header,(changedDay(now)?'ИЗМ.':state.done+' / '+state.today.length)+' · 0.6.4',10,'bold',PALETTE.soft);
     header.addSpacer(5);
     const refresh= row(header);refresh.setPadding(0,3,0,3);
     refresh.url=refreshURL(family);const refreshLabel=text(refresh,'↻',15,'bold',PALETTE.text);refreshLabel.url=refresh.url;
@@ -417,23 +417,23 @@ async function homeworkMenu(){
   const payload=JSON.stringify({rows,done}).replace(/</g,'\\u003c');
   const w=new WebView();
   await w.loadHTML(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
-  *{box-sizing:border-box}body{margin:0;background:#f8edf1;color:#35242c;font:16px -apple-system,BlinkMacSystemFont,sans-serif;padding:24px 18px 48px}h1{font-size:34px;letter-spacing:-1.4px;margin:6px 0 16px}small{color:#95677b}header{display:flex;align-items:center;justify-content:space-between}button,select,textarea{font:inherit}button{border:0;border-radius:14px;padding:12px 16px;background:#a46e80;color:white;font-weight:600}button.secondary{background:#ead5df;color:#75465b}section{background:#fff8fa;border-radius:22px;padding:18px;margin:14px 0}h2{font-size:15px;color:#946477;margin:22px 4px 8px}article{display:flex;gap:12px;align-items:flex-start;padding:15px 0;border-bottom:1px solid #efdee5}article:last-child{border:0;padding-bottom:0}article div{flex:1;min-width:0}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;color:#745664;line-height:1.4}input[type=checkbox]{appearance:none;width:25px;height:25px;border:1.5px solid #c69aab;border-radius:50%;flex:none;margin:0}input:checked{background:#a46e80;border-color:#a46e80}input:checked:after{content:'✓';color:white;display:block;text-align:center;line-height:22px}progress{width:100%;height:8px;accent-color:#a46e80}select,textarea{width:100%;border:0;background:#f1e2e8;border-radius:12px;padding:12px;margin:6px 0;color:#35242c}textarea{min-height:110px}dialog{border:0;border-radius:24px;width:calc(100% - 32px);max-width:480px;background:#fff8fa;color:#35242c;padding:20px}dialog::backdrop{background:#35242c66}.actions{display:flex;gap:8px;justify-content:space-between}.edit{background:transparent;color:#a46e80;padding:2px 4px}.muted{opacity:.55}
-  </style><header><small>ROSE SCHEDULE</small><button id="add">+ Добавить</button></header><h1>Домашние задания</h1><section><small>Твой прогресс</small><h1 id="count" style="font-size:28px;margin:8px 0"></h1><progress id="progress"></progress></section><div id="list"></div><dialog id="editor"><h2 style="margin-top:0">Домашнее задание</h2><select id="date"></select><select id="subject"></select><textarea id="task" placeholder="Что нужно сделать?"></textarea><div class="actions"><button class="secondary" id="cancel">Отмена</button><button id="save">Сохранить</button></div></dialog><script>
-  const data=${payload};const rows=data.rows,done=data.done,changes={};const $=id=>document.getElementById(id);const key=l=>l.date+'|'+l.i+'|'+l.name+'|'+l.hw;
+  *{box-sizing:border-box}body{margin:0;background:#f8edf1;color:#35242c;font:16px -apple-system,BlinkMacSystemFont,sans-serif;padding:72px 18px 48px}h1{font-size:34px;letter-spacing:-1.4px;margin:6px 0 16px}small{color:#95677b}header{display:flex;align-items:center;justify-content:space-between}button,select,textarea{font:inherit}button{border:0;border-radius:14px;padding:12px 16px;background:#a46e80;color:white;font-weight:600}button.secondary{background:#ead5df;color:#75465b}section{background:#fff8fa;border-radius:22px;padding:18px;margin:14px 0}h2{font-size:15px;color:#946477;margin:22px 4px 8px}article{display:flex;gap:12px;align-items:flex-start;padding:15px 0;border-bottom:1px solid #efdee5}article:last-child{border:0;padding-bottom:0}article div{flex:1;min-width:0}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;color:#745664;line-height:1.4}input[type=checkbox]{appearance:none;width:25px;height:25px;border:1.5px solid #c69aab;border-radius:50%;flex:none;margin:0}input:checked{background:#a46e80;border-color:#a46e80}input:checked:after{content:'✓';color:white;display:block;text-align:center;line-height:22px}progress{width:100%;height:8px;accent-color:#a46e80}select,textarea{width:100%;border:0;background:#f1e2e8;border-radius:12px;padding:12px;margin:6px 0;color:#35242c}textarea{min-height:110px}dialog{border:0;border-radius:24px;width:calc(100% - 32px);max-width:480px;background:#fff8fa;color:#35242c;padding:20px}dialog::backdrop{background:#35242c66}.actions{display:flex;gap:8px;justify-content:space-between}.edit{background:transparent;color:#a46e80;padding:2px 4px}.muted{opacity:.55}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.filters button{flex:1;background:#ead5df;color:#75465b;padding:10px}.filters button.active{background:#a46e80;color:white}.daynav{display:flex;align-items:center;gap:8px}.daynav select{flex:1;min-width:0}.daynav button{padding:10px}.quick{width:100%;margin-top:8px} </style><header><small>ROSE SCHEDULE</small><button id="add">+ Добавить</button></header><h1>Домашние задания</h1><section><small>Твой прогресс</small><h1 id="count" style="font-size:28px;margin:8px 0"></h1><progress id="progress"></progress></section><div class="filters" id="filters"></div><div class="daynav" id="daynav" hidden><button id="prev">‹</button><select id="day"></select><button id="next">›</button></div><div id="list"></div><dialog id="editor"><h2 style="margin-top:0">Домашнее задание</h2><select id="date"></select><select id="subject"></select><textarea id="task" placeholder="Что нужно сделать?"></textarea><div class="actions"><button class="secondary" id="cancel">Отмена</button><button id="save">Сохранить</button></div></dialog><script>
+  const data=${payload};const rows=data.rows,done=data.done,changes={};const $=id=>document.getElementById(id);let mode='pending';const days=[...new Set(rows.map(l=>l.date))];const key=l=>l.date+'|'+l.i+'|'+l.name+'|'+l.hw;
   function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
-  function render(){const active=rows.filter(l=>l.hw);const n=active.filter(l=>done[key(l)]).length;$('count').textContent=n+' из '+active.length+' выполнено';$('progress').max=Math.max(1,active.length);$('progress').value=n;const list=$('list');list.replaceChildren();if(!active.length){const empty=el('section','Пока нет заданий. Добавь первое!');list.append(empty)}for(const date of [...new Set(active.map(l=>l.date))]){list.append(el('h2',new Date(date+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})));const sec=el('section');for(const l of active.filter(x=>x.date===date)){const a=el('article'),c=el('input');c.type='checkbox';c.checked=!!done[key(l)];c.onchange=()=>{done[key(l)]=c.checked;render()};const d=el('div');if(c.checked)d.className='muted';d.append(el('strong',l.name),el('p',l.hw));const e=el('button','Изм.');e.className='edit';e.onclick=()=>open(l);a.append(c,d,e);sec.append(a)}list.append(sec)}}
+  function render(){const all=rows.filter(l=>l.hw);const n=all.filter(l=>done[key(l)]).length;const active=all.filter(l=>mode==='all'||(mode==='pending'&&!done[key(l)])||(mode==='day'&&l.date===$('day').value));$('count').textContent=n+' из '+all.length+' выполнено';$('progress').max=Math.max(1,all.length);$('progress').value=n;const list=$('list');list.replaceChildren();if(!active.length){const empty=el('section',mode==='pending'?'Нет невыполненных заданий': 'Нет заданий на выбранный период');list.append(empty)}if(mode==='day'){const sec=el('section');for(const l of rows.filter(x=>x.date===$('day').value&&!x.hw)){const b=el('button','+ '+l.name);b.className='secondary quick';b.onclick=()=>open(l);sec.append(b)}if(sec.childNodes.length)list.append(sec)}for(const date of [...new Set(active.map(l=>l.date))]){list.append(el('h2',new Date(date+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})));const sec=el('section');for(const l of active.filter(x=>x.date===date)){const a=el('article'),c=el('input');c.type='checkbox';c.checked=!!done[key(l)];c.onchange=()=>{done[key(l)]=c.checked;render()};const d=el('div');if(c.checked)d.className='muted';d.append(el('strong',l.name),el('p',l.hw));const e=el('button','Изм.');e.className='edit';e.onclick=()=>open(l);a.append(c,d,e);sec.append(a)}list.append(sec)}}
   function subjects(){const select=$('subject');select.replaceChildren();for(const l of rows.filter(x=>x.date===$('date').value)){const o=el('option',(l.i+1)+'. '+l.name);o.value=l.i;select.append(o)}fill()}
   function current(){return rows.find(l=>l.date===$('date').value&&String(l.i)===$('subject').value)}
   function fill(){$('task').value=current()?.hw||''}
-  function open(l){$('date').replaceChildren();for(const d of [...new Set(rows.map(x=>x.date))]){const o=el('option',d);o.value=d;$('date').append(o)}if(l)$('date').value=l.date;subjects();if(l)$('subject').value=l.i;fill();$('editor').showModal()}
-  $('date').onchange=subjects;$('subject').onchange=fill;$('add').onclick=()=>open();$('cancel').onclick=()=>$('editor').close();$('save').onclick=()=>{const l=current();if(!l)return;l.hw=$('task').value.trim();(changes[l.date]??={})[l.i]=l.hw;$('editor').close();render()};window.exportHomework=()=>({changes,done});render();
+  function open(l){$('date').replaceChildren();for(const d of [...new Set(rows.map(x=>x.date))]){const o=el('option',d);o.value=d;o.textContent=new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'});$('date').append(o)}if(l)$('date').value=l.date;else if(mode==='day')$('date').value=$('day').value;else if(days.length>1)$('date').value=days[1];subjects();if(l)$('subject').value=l.i;fill();$('editor').showModal()}
+  $('date').onchange=subjects;$('subject').onchange=fill;$('add').onclick=()=>open();$('cancel').onclick=()=>$('editor').close();$('save').onclick=()=>{const l=current();if(!l)return;l.hw=$('task').value.trim();(changes[l.date]??={})[l.i]=l.hw;$('editor').close();render()};days.forEach(d=>{const o=el('option',new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'}));o.value=d;$('day').append(o)});if(days.length>1)$('day').selectedIndex=1;function setMode(m){mode=m;$('daynav').style.display=m==='day'?'flex':'none';$('filters').replaceChildren();[['pending','Не сделано'],['day','По дням'],['all','Все']].forEach(([v,t])=>{const b=el('button',t);b.className=v===mode?'active':'';b.onclick=()=>setMode(v);$('filters').append(b)});render()}$('day').onchange=render;$('prev').onclick=()=>{$('day').selectedIndex=Math.max(0,$('day').selectedIndex-1);render()};$('next').onclick=()=>{$('day').selectedIndex=Math.min(days.length-1,$('day').selectedIndex+1);render()};window.exportHomework=()=>({changes,done});setMode('pending');
   </script></html>`);
   await w.present(true);
   const result=await w.evaluateJavaScript('window.exportHomework()');
   if(result&&result.changes){for(const [date,day] of Object.entries(result.changes))personal[date]={...(personal[date]||{}),...day};saveJSON(homeworkPath,personal);saveJSON(donePath,result.done||{});await loadData();}
 }
-const RELEASE=18;
-const WHATS_NEW='0.6.3 · Домашние задания\n\nЛичные задания и отметки выполнения работают с удалённым расписанием.\n\n0.5.9 · Время звонка\n\nВиджет показывает точное время начала или конца урока.\n\n0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
+const RELEASE=19;
+const WHATS_NEW='0.6.4 · Домашние задания\n\nЛичные задания и отметки выполнения работают с удалённым расписанием.\n\n0.5.9 · Время звонка\n\nВиджет показывает точное время начала или конца урока.\n\n0.5.8 · Large Lock Screen\n\nБолее крупный предмет, время и иконка на экране блокировки. Карточка использует больше доступного пространства, скругления сохранены.\n\n0.5.7 · Простая установка\n\nПонятный первый запуск, инструкция по добавлению виджета и короткое главное меню. Все прежние настройки доступны отдельно.\n\n0.5.6 · Lock Screen\n\nСкруглённая карточка на экране блокировки, монохромная иконка предмета, компактный текст и прозрачный внешний фон.\n\n0.5.5 · Расписание физмата\n\nИсправлен седьмой урок понедельника. Физика — профильная, история — базовая.\n\n0.5.4 · Balanced Layout\n\nРовная сетка, одинаковая высота блоков, единые отступы и аккуратная нижняя строка.\n\n0.5.3 · Updates\n\nПроверка версии и установка OTA из меню приложения.\n\n0.5.2 · Readability\n\nКрупнее текст и иконки.\nВремя звонка вместо таймера, который после нуля растёт.\nКнопка обновления и адаптивная карточка следующего урока.\n\n0.5.1 · Widget Fix\n\nНомер версии на виджете и журнал рендеринга.\n\n0.5.0 · Live Schedule\n\nЖивой таймер урока и перемены\nКонец учебного дня и число оставшихся уроков\nДата и отметки замен\nРасписание текущей и следующей недели\nЦвет акцента, однотонный фон, выключатель таймера\nДиагностика OTA и кэша';
 function stamp(ms){
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<=0)return 'ещё не было';
   const d=new Date(ms);
@@ -446,7 +446,7 @@ async function diagnostics(){
   const render=readJSON(fm.joinPath(dir,'widget-render.json'),{});
   const validCache=cached.url===settings.url&&!!settings.url;
   const lines=[
-    'Ядро: 0.6.3 (API 1)',
+    'Ядро: 0.6.4 (API 1)',
     'OTA: '+(ota.source?'подключено':'не настроено'),
     'Активная версия загрузчика: '+(ota.active||'встроенная'),
     'Последняя попытка проверки OTA: '+stamp(ota.checked),
@@ -507,7 +507,7 @@ async function showWeek(offset=0){
   }
   await table.present();
 }
-const OTA_DISPLAY_RELEASE='0.6.3';
+const OTA_DISPLAY_RELEASE='0.6.4';
 async function otaRequest(url){
   const r=new Request(url);r.timeoutInterval=8;
   const body=await r.loadString();
@@ -523,11 +523,11 @@ async function gradesMenu(){
   const w=new WebView();
   await w.loadHTML(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
   *{box-sizing:border-box}body{margin:0;padding:72px 18px 48px;background:#f8edf1;color:#35242c;font:16px -apple-system,sans-serif}h1{font-size:32px;margin:0 0 16px}h2{font-size:16px;margin:0 0 12px}section{background:#fff8fa;border-radius:22px;padding:18px;margin:14px 0}button,select{font:inherit;border:0;border-radius:12px;padding:12px;background:#ead5df;color:#75465b}select{width:100%;margin-bottom:8px}button.active{background:#a46e80;color:white} .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}#avg{font-size:52px;font-weight:700;letter-spacing:-2px}small{color:#95677b}table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 2px;border-bottom:1px solid #efdee5}#marks button{flex:0 0 auto}#add button{font-size:25px;font-weight:700}
-  </style><h1>Оценки</h1><select id="subject" aria-label="Предмет"></select><section><small>Средневзвешенный балл</small><div id="avg">—</div><small id="count"></small></section><section><h2>Добавить оценку</h2><div class="row" id="weights"></div><div class="row" id="add" style="margin-top:10px"></div></section><section><h2>Мои оценки</h2><div class="row" id="marks"></div><small>Нажми на оценку, чтобы удалить её.</small></section><section><h2>Цель на четверть</h2><div class="row" id="targets"></div><p id="need"></p><small>Пороги: 2,50 / 3,50 / 4,50. Итог зависит от правил школы.</small></section><section><h2>Прогноз следующей оценки</h2><table id="forecast"></table></section><small>Оценки сохраняются на устройстве после закрытия окна.</small><script>
-  const initial=${payload}, data=initial.data, $=id=>document.getElementById(id);let weight=1,target=4;
-  const subjects=[...new Set([...initial.subjects,...Object.keys(data)])];
+  </style><h1>Оценки</h1><div class="row" style="margin-bottom:14px"><button id="quick" class="active">Калькулятор</button><button id="personal">Мои предметы</button></div><div id="subjectPanel" hidden><select id="subject" aria-label="Предмет"></select><div class="row" id="overview"></div></div><section><small>Средневзвешенный балл</small><div id="avg">—</div><small id="count"></small></section><section><h2>Добавить оценку</h2><div class="row" id="weights"></div><div class="row" id="add" style="margin-top:10px"></div></section><section><h2>Мои оценки</h2><div class="row" id="marks"></div><small>Нажми на оценку, чтобы удалить её.</small></section><section><h2>Цель на четверть</h2><div class="row" id="targets"></div><p id="need"></p><small>Пороги: 2,50 / 3,50 / 4,50. Итог зависит от правил школы.</small></section><section><h2>Прогноз следующей оценки</h2><table id="forecast"></table></section><small>Оценки сохраняются на устройстве после закрытия окна.</small><script>
+  const initial=${payload}, data=initial.data, $=id=>document.getElementById(id);let weight=1,target=4,mode='quick';
+  const subjects=[...new Set([...initial.subjects,...Object.keys(data).filter(s=>s!=='Без предмета')])];
   subjects.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;$('subject').append(o)});
-  function marks(){const s=$('subject').value;if(!Object.prototype.hasOwnProperty.call(data,s)||!Array.isArray(data[s]))Object.defineProperty(data,s,{value:[],writable:true,enumerable:true,configurable:true});return data[s]}
+  function marks(){const s=mode==='quick'?'Без предмета':$('subject').value;if(!Object.prototype.hasOwnProperty.call(data,s)||!Array.isArray(data[s]))Object.defineProperty(data,s,{value:[],writable:true,enumerable:true,configurable:true});return data[s]}
   function button(parent,label,fn,active){const b=document.createElement('button');b.textContent=label;if(active)b.className='active';b.onclick=fn;$(parent).append(b)}
   function render(){const a=marks(),sum=a.reduce((s,g)=>s+g.n*g.w,0),total=a.reduce((s,g)=>s+g.w,0);$('avg').textContent=total?(sum/total).toFixed(2):'—';$('count').textContent='Оценок: '+a.length+' · Вес: '+total;
   ['weights','add','marks','targets'].forEach(id=>$(id).replaceChildren());
@@ -537,7 +537,8 @@ async function gradesMenu(){
   [3,4,5].forEach(n=>button('targets',n,()=>{target=n;render()},target===n));
   const goal=target-.5;$('need').textContent=!total?'Добавь оценки':sum>=goal*total?'Целевой балл достигнут':'Нужно пятёрок: '+[1,3,5].map(w=>'×'+w+': '+Math.ceil((goal*total-sum)/((5-goal)*w))).join(' · ');
   $('forecast').innerHTML='<tr><th>Оценка</th><th>×1</th><th>×3</th><th>×5</th></tr>'+[2,3,4,5].map(n=>'<tr><th>'+n+'</th>'+[1,3,5].map(w=>'<td>'+((sum+n*w)/(total+w)).toFixed(2)+'</td>').join('')+'</tr>').join('');
-  }$('subject').onchange=render;window.exportGrades=()=>data;render();
+  if(mode==='personal'){$('overview').replaceChildren();subjects.forEach(s=>{const a=data[s];if(!Array.isArray(a)||!a.length)return;const total=a.reduce((v,g)=>v+g.w,0);if(total)button('overview',s+' · '+(a.reduce((v,g)=>v+g.n*g.w,0)/total).toFixed(2),()=>{$('subject').value=s;render()},s===$('subject').value)})}
+  }function setMode(m){mode=m;$('subjectPanel').hidden=m==='quick';$('quick').classList.toggle('active',m==='quick');$('personal').classList.toggle('active',m==='personal');render()}$('quick').onclick=()=>setMode('quick');$('personal').onclick=()=>setMode('personal');$('subject').onchange=render;window.exportGrades=()=>data;setMode('quick');
   </script></html>`);
   await w.present();
   const result=await w.evaluateJavaScript('window.exportGrades()');
@@ -617,7 +618,7 @@ async function menu(){
 
 async function advancedMenu(){
   while(true){
-    const n=await choose('Rose Schedule 0.6.3',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии','Как добавить виджет','Изменить источник OTA']);
+    const n=await choose('Rose Schedule 0.6.4',syncStatus,['Предпросмотр','Тема: '+settings.theme,'Ссылка на расписание','Обновить расписание','Редактор недели','Замены и каникулы','Домашние задания',settings.alerts?'Отключить уведомления':'Включить уведомления за 5 минут','Экспорт JSON','Расписание недели','Оформление','Что нового','Диагностика OTA','Проверить обновления версии','Как добавить виджет','Изменить источник OTA']);
     if(n<0)return;
     try{
       if(n===0){const f=await choose('Предпросмотр','Размер виджета',['Medium','Small','Large','Экран блокировки']);const family=['medium','small','large','accessoryRectangular'][f];if(!family)continue;const w=buildWidget(new Date(),family);if(f===0)await w.presentMedium();else if(f===1)await w.presentSmall();else if(f===2)await w.presentLarge();else await w.presentAccessoryRectangular();}
@@ -644,9 +645,9 @@ if(config.runsInWidget){
   const renderPath=fm.joinPath(dir,'widget-render.json');
   try {
     Script.setWidget(buildWidget(new Date(),family));
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.3',family,status:'Передан iOS'});}catch(e){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.4',family,status:'Передан iOS'});}catch(e){}
   }catch(e){
-    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.3',family,error:String(e).slice(0,300)});}catch(ignore){}
+    try{saveJSON(renderPath,{at:Date.now(),release:'0.6.4',family,error:String(e).slice(0,300)});}catch(ignore){}
     throw e;
   }
   if(settings.alerts){
