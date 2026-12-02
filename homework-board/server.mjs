@@ -1,8 +1,18 @@
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openStore, Problem } from './store.mjs';
 import { addDays, boardPage, deletePage, editPage, errorPage, isDay, loginPage, style, today } from './views.mjs';
+
+// Fixed paths only: no user-provided filenames or access to the board database.
+const studyPetAssets = new Map([
+  ['/study-pet/', ['index.html', 'text/html; charset=utf-8']],
+  ['/study-pet/styles.css', ['styles.css', 'text/css; charset=utf-8']],
+  ['/study-pet/pet-state.mjs', ['pet-state.mjs', 'text/javascript; charset=utf-8']],
+  ['/study-pet/pet.mjs', ['pet.mjs', 'text/javascript; charset=utf-8']],
+  ['/study-pet/rosie.svg', ['rosie.svg', 'image/svg+xml; charset=utf-8']],
+]);
 
 export function checkOrigin(raw){
   const u=new URL(raw);
@@ -37,6 +47,13 @@ export function makeServer({store,origin}){
       const u=new URL(req.url,cfg.origin),p=u.pathname;
       if(u.origin!==cfg.origin)throw new Problem(400,'Неверный адрес доски.');
       if(req.method!=='GET'&&req.method!=='POST')throw new Problem(405,'Метод недоступен.');
+      if(req.method==='GET' && p==='/study-pet')return back('/study-pet/');
+      if(req.method==='GET' && studyPetAssets.has(p)){
+        const [file,type]=studyPetAssets.get(p);
+        res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+        try{return send(200,await readFile(new URL('../study-pet/'+file,import.meta.url)),type);}
+        catch(e){if(e.code!=='ENOENT')throw e; throw new Problem(404,'Питомец пока недоступен.');}
+      }
       if(p==='/board.css'&&req.method==='GET')return send(200,style,'text/css; charset=utf-8');
       if(p==='/robots.txt'&&req.method==='GET')return send(200,'User-agent: *\nDisallow: /\n','text/plain; charset=utf-8');
       const session=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(key+'='))?.slice(key.length+1);

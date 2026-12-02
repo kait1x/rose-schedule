@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf3ec">
+  <meta name="description" content="Карманный питомец Rose Schedule: учись в своём темпе и выращивай маленький сад.">
+  <title>Роузи · Учебный питомец Rose Schedule</title>
+  <link rel="icon" href="./rosie.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./pet.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="wordmark"><span class="wordmark-flower" aria-hidden="true">✿</span><strong>Rose <span>/</span> Schedule</strong></div>
+      <span class="masthead-tag">Учебный сад</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span aria-hidden="true"></span> КАРМАННЫЙ ПИТОМЕЦ</div>
+      <h1 id="page-title">Расти в своём <em>темпе.</em></h1>
+      <p>Это Роузи. Учись рядом с ним, собирай листики и наблюдай, как он растёт. Пропущенный день ничего не отнимает.</p>
+    </section>
+
+    <div class="layout">
+      <section class="card habitat" id="habitat" data-stage="0" aria-labelledby="pet-name">
+        <div class="habitat-top">
+          <div class="habitat-identity"><p class="label">ТВОЙ ПИТОМЕЦ</p><h2 id="pet-name">Роузи</h2></div>
+          <div class="leaf-badge" aria-label="Собрано листиков"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-6 4-10 14-13 0 8-4 13-10 13H5Zm1 0 8-8"/></svg><strong id="leaves">0</strong></div>
+        </div>
+        <div class="terrarium">
+          <span class="spark spark-one" aria-hidden="true">✦</span><span class="spark spark-two" aria-hidden="true">✦</span><span class="spark spark-three" aria-hidden="true">✧</span>
+          <span class="bloom bloom-one" aria-hidden="true">✿</span><span class="bloom bloom-two" aria-hidden="true">✿</span><span class="bloom bloom-three" aria-hidden="true">✿</span>
+          <img class="pet" src="./rosie.svg" width="370" height="320" alt="Розовый зверёк с лепестками и открытой книжкой">
+        </div>
+        <div class="growth">
+          <div class="stage-row"><div><p class="label">ЭТАП РОСТА</p><h3 id="stage-name">Бутон</h3></div><span class="stage-next" id="stage-next">До ростка: 3 листика</span></div>
+          <div class="meter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <p class="stage-hint" id="stage-hint">Тихонько осваивается и держит книжку вверх ногами.</p>
+        </div>
+      </section>
+
+      <div class="actions">
+        <section class="card focus" aria-labelledby="focus-title">
+          <div class="panel-top">
+            <div class="mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9.5 3h5"/></svg></div>
+            <div><p class="label">ПАУЗА ОТ СУЕТЫ</p><h2 id="focus-title">Время учиться</h2></div>
+            <span class="reward">+2&nbsp;листика</span>
+          </div>
+          <p class="panel-text">Выбери одно дело: прочитать главу, решить задачу или повторить тему.</p>
+          <div class="options" aria-label="Длительность фокуса" role="group">
+            <button type="button" class="duration" data-minutes="10" aria-pressed="false">10 <span>мин</span></button>
+            <button type="button" class="duration" data-minutes="15" aria-pressed="true">15 <span>мин</span></button>
+            <button type="button" class="duration" data-minutes="25" aria-pressed="false">25 <span>мин</span></button>
+          </div>
+          <div class="timer" id="timer" role="timer" aria-live="off"><span id="clock">15:00</span><span id="timer-caption">Готов, когда ты готов</span></div>
+          <div class="timer-actions">
+            <button type="button" id="timer-primary" class="primary" disabled>Начать фокус <span aria-hidden="true">→</span></button>
+            <button type="button" id="timer-reset" class="secondary" hidden>Остановить</button>
+          </div>
+        </section>
+
+        <section class="card check-in" aria-labelledby="checkin-title">
+          <div class="panel-top">
+            <div class="mini-icon mini-icon-light" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c0-6 4-10 14-13 0 8-4 13-10 13H5Zm1 0 8-8"/></svg></div>
+            <div><p class="label">ОДИН РАЗ В ДЕНЬ</p><h2 id="checkin-title">Маленький шаг</h2></div>
+            <span class="reward">+1&nbsp;листик</span>
+          </div>
+          <p class="panel-text">Сегодня разобрался в чём-то новом? Отметь это, даже если на учёбу ушло всего пару минут.</p>
+          <button type="button" id="daily" class="secondary daily-button" disabled>Отметить учебный день <span aria-hidden="true">✧</span></button>
+        </section>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p id="storage-warning" class="status storage-warning" role="status" hidden></p>
+      </div>
+    </div>
+
+    <footer>
+      <p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Прогресс хранится только в этом браузере. Без аккаунтов и рейтингов.</p>
+      <p id="finished-count" class="finished-count">Завершено фокусов: 0</p>
+    </footer>
+    <noscript><p>Чтобы запустить таймер и растить Роузи, включи JavaScript.</p></noscript>
+  </main>
+</body>
+</html>
