@@ -35,12 +35,37 @@ jobs:
       - name: Tests and lint
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug || ./gradlew :app:testDebugUnitTest :app:lintDebug
 
-      - name: Build preview APK
-        if: github.event_name == 'pull_request'
+      # Only the maintainer's own preview branch may access the release signing key.
+      - name: Build signed Rose preview APK
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'android/material3-expressive'
+        env:
+          KEYSTORE_B64: ${{ secrets.ROSE_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ROSE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "Rose signing secrets are not configured"; exit 1; }
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/rose-preview.jks" "$RUNNER_TEMP/rose-preview.properties"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rose-preview.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=rose\nkeyPassword=%s\n' "$RUNNER_TEMP/rose-preview.jks" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/rose-preview.properties"
+          ROSE_SIGNING_PROPERTIES="$RUNNER_TEMP/rose-preview.properties" ./gradlew :app:assembleRelease
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/RoseSchedule-preview.apk"
+
+      - name: Upload signed Rose preview APK
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'android/material3-expressive'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoseSchedule-Android-signed-preview
+          path: ${{ runner.temp }}/RoseSchedule-preview.apk
+          if-no-files-found: error
+
+      - name: Build debug APK for other pull requests
+        if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref != 'android/material3-expressive')
         run: ./gradlew :app:assembleDebug
 
-      - name: Upload preview APK
-        if: github.event_name == 'pull_request'
+      - name: Upload debug APK for other pull requests
+        if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.head.ref != 'android/material3-expressive')
         uses: actions/upload-artifact@v4
         with:
           name: RoseSchedule-Android-preview
