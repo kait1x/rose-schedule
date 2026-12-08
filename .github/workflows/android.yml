@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ["android/**", "RoseSchedule-data.json", "soc-eco/RoseSchedule-data.json", ".github/workflows/android.yml"]
   push:
-    branches: [main]
+    branches: [main, 'android/material3-expressive']
     paths: ["android/**", "RoseSchedule-data.json", "soc-eco/RoseSchedule-data.json", ".github/workflows/android.yml"]
     tags: ["android-v*"]
 
@@ -35,9 +35,9 @@ jobs:
       - name: Tests and lint
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug || ./gradlew :app:testDebugUnitTest :app:lintDebug
 
-      # Only the maintainer's own preview branch may access the release signing key.
+      # Sign only on a trusted branch push; pull request code never receives signing secrets.
       - name: Build signed Rose preview APK
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'android/material3-expressive'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/android/material3-expressive'
         env:
           KEYSTORE_B64: ${{ secrets.ROSE_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ROSE_KEYSTORE_PASSWORD }}
@@ -53,7 +53,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/RoseSchedule-preview.apk"
 
       - name: Upload signed Rose preview APK
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'android/material3-expressive'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/android/material3-expressive'
         uses: actions/upload-artifact@v4
         with:
           name: RoseSchedule-Android-signed-preview
