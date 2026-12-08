@@ -11,7 +11,9 @@ gson = "2.13.2"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
-compose-material = { module = "androidx.compose.material3:material3" }
+# Material 3 Expressive APIs on the current SDK 36 / Compose toolchain.
+# Full stable 1.5.0 BOM migration needs a separate SDK/AGP upgrade.
+compose-material = { module = "androidx.compose.material3:material3", version = "1.5.0-alpha07" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 lifecycle = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
