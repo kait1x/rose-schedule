@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -211,14 +212,6 @@ internal fun systemColorScheme(context: Context) = if (Build.VERSION.SDK_INT >= 
     if (night) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 } else null
 
-private fun themePreviewColor(theme: RoseTheme): Color = when (theme) {
-    RoseTheme.System -> Color(0xFF6750A4)
-    RoseTheme.Rose -> Color(0xFFB13262)
-    RoseTheme.AMOLED -> Color(0xFF1A1A1A)
-    RoseTheme.Lavender -> Color(0xFF625078)
-    RoseTheme.Cream -> Color(0xFF795340)
-}
-
 private fun parseHexOrNull(hex: String): Color? {
     val clean = hex.trim()
     if (!clean.startsWith("#") || clean.length != 7) return null
@@ -227,45 +220,9 @@ private fun parseHexOrNull(hex: String): Color? {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RoseMaterial(theme: RoseTheme, content: @Composable () -> Unit) {
+private fun RoseMaterial(appearance: Appearance, content: @Composable () -> Unit) {
     val window = checkNotNull(LocalActivity.current).window
-    val scheme = when (theme) {
-        RoseTheme.AMOLED -> darkColorScheme(
-            primary = Color(0xFFFFB0CB), onPrimary = Color(0xFF5C1232), primaryContainer = Color(0xFF482837),
-            onPrimaryContainer = Color(0xFFFFD8E5), background = Color.Black, surface = Color(0xFF0F0B0D),
-            surfaceContainerLow = Color(0xFF171215), surfaceContainer = Color(0xFF211A1E),
-            surfaceContainerHigh = Color(0xFF30262B), tertiaryContainer = Color(0xFF42321A),
-            onTertiaryContainer = Color(0xFFFFE0AB),
-            secondaryContainer = Color(0xFF35232B), onSecondaryContainer = Color(0xFFFFD8E5),
-        )
-        RoseTheme.Lavender -> lightColorScheme(
-            primary = Color(0xFF625078), onPrimary = Color.White,
-            primaryContainer = Color(0xFFEBDDFF), onPrimaryContainer = Color(0xFF29183D),
-            background = Color(0xFFFAF5FF), surface = Color(0xFFFAF5FF),
-            surfaceContainerLow = Color(0xFFF3EBFA), surfaceContainer = Color(0xFFEEE5F6),
-            surfaceContainerHigh = Color(0xFFE8DEF1),
-            secondaryContainer = Color(0xFFEDE0F8), onSecondaryContainer = Color(0xFF33283F),
-            tertiaryContainer = Color(0xFFFFDAE6), onTertiaryContainer = Color(0xFF401A2B),
-        )
-        RoseTheme.Cream -> lightColorScheme(
-            primary = Color(0xFF795340), onPrimary = Color.White,
-            primaryContainer = Color(0xFFFFDBC7), onPrimaryContainer = Color(0xFF321708),
-            background = Color(0xFFFFF8EE), surface = Color(0xFFFFF8EE),
-            surfaceContainerLow = Color(0xFFF8EFE4), surfaceContainer = Color(0xFFF4E7DA),
-            surfaceContainerHigh = Color(0xFFEDE0D2),
-            secondaryContainer = Color(0xFFF2DFCE), onSecondaryContainer = Color(0xFF38291D),
-            tertiaryContainer = Color(0xFFDCE9B9), onTertiaryContainer = Color(0xFF1E2A08),
-        )
-        RoseTheme.System, RoseTheme.Rose -> (if (theme == RoseTheme.System) systemColorScheme(LocalContext.current) else null)
-            ?: lightColorScheme(
-                primary = Color(0xFFB13262), onPrimary = Color.White, primaryContainer = Color(0xFFFFD8E5),
-                onPrimaryContainer = Color(0xFF3F1026), background = Color(0xFFFFF8F9), surface = Color(0xFFFFF8F9),
-                surfaceContainerLow = Color(0xFFFAF0F3), surfaceContainer = Color(0xFFF7E5EB),
-                surfaceContainerHigh = Color(0xFFF1DFE6), tertiaryContainer = Color(0xFFFFDDB8),
-                onTertiaryContainer = Color(0xFF392500),
-                secondaryContainer = Color(0xFFF7E5EB), onSecondaryContainer = Color(0xFF3F1026),
-            )
-    }
+    val scheme = roseColorScheme(LocalContext.current, appearance.theme, appearance.accent)
     SideEffect {
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         val light = androidx.core.graphics.ColorUtils.calculateLuminance(scheme.surface.toArgb()) > 0.5
@@ -346,7 +303,7 @@ private fun RoseScreen(model: RoseViewModel) {
         }
     }
 
-    RoseMaterial(appearance.theme) {
+    RoseMaterial(appearance) {
         AnimatedContent(
             targetState = profile,
             contentKey = { it == null },
@@ -1040,12 +997,13 @@ private fun WidgetPreview(
     state: ScheduleState,
     status: SyncStatus,
     lastSync: Instant? = null,
+    compact: Boolean = false,
     onRefresh: () -> Unit,
 ) {
     val density = LocalDensity.current
     AndroidView(
         factory = { FrameLayout(it) },
-        modifier = Modifier.fillMaxWidth().widthIn(max = 480.dp).height(174.dp),
+        modifier = (if (compact) Modifier.width(156.dp) else Modifier.fillMaxWidth().widthIn(max = 480.dp)).height(174.dp),
         update = { frame ->
             fun render(width: Float) {
                 if (width <= 0) return
@@ -1116,6 +1074,98 @@ private fun SettingsSection(
     }
 }
 
+private enum class SettingsPage(val title: String, val description: String, val icon: Int) {
+    Studio("Rose Studio", "40 вариантов оформления", R.drawable.ic_rose),
+    Widgets("Виджеты", "Живой предпросмотр и оформление", R.drawable.ic_screen),
+    Schedule("Расписание", "Учебный профиль", R.drawable.ic_school),
+    Notifications("Уведомления", "Напоминания о начале урока", R.drawable.ic_clock),
+    Sync("Синхронизация", "Обновление и экспорт расписания", R.drawable.ic_refresh),
+    About("О приложении", "Версия и обновления", R.drawable.ic_settings),
+}
+
+@Composable
+private fun SettingsTile(page: SettingsPage, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val featured = page == SettingsPage.Studio
+    val shape = if (featured) RoundedCornerShape(topStart = 30.dp, topEnd = 14.dp, bottomStart = 14.dp, bottomEnd = 30.dp)
+        else RoundedCornerShape(18.dp)
+    Surface(
+        modifier = Modifier.fillMaxWidth().clip(shape).clickable(onClick = onClick),
+        color = if (featured) c.primaryContainer else c.surfaceContainerLow,
+        contentColor = if (featured) c.onPrimaryContainer else c.onSurface,
+        shape = shape,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp).heightIn(min = if (featured) 82.dp else 54.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                shape = if (featured) RoundedCornerShape(topStart = 26.dp, topEnd = 10.dp, bottomStart = 10.dp, bottomEnd = 26.dp) else CircleShape,
+                color = if (featured) c.primary else c.secondaryContainer,
+                contentColor = if (featured) c.onPrimary else c.onSecondaryContainer,
+            ) {
+                Box(Modifier.size(if (featured) 58.dp else 42.dp), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(page.icon), null, modifier = Modifier.size(if (featured) 28.dp else 21.dp))
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (featured) Text("PERSONAL EDITION", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Text(page.title, style = if (featured) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(page.description, style = MaterialTheme.typography.bodySmall,
+                    color = if (featured) c.onPrimaryContainer else c.onSurfaceVariant)
+            }
+            Icon(painterResource(R.drawable.ic_chevron_right), null, modifier = Modifier.size(19.dp))
+        }
+    }
+}
+
+@Composable
+private fun ThemeCard(theme: RoseTheme, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val outer = MaterialTheme.colorScheme
+    val preview = roseColorScheme(LocalContext.current, theme)
+    val radius by animateDpAsState(if (selected) 28.dp else 18.dp, label = "theme tile shape")
+    val shape = RoundedCornerShape(radius)
+    Surface(
+        modifier = modifier.clip(shape).border(if (selected) 2.dp else 1.dp,
+            if (selected) outer.primary else outer.outlineVariant, shape)
+            .selectable(selected, onClick = onClick, role = Role.RadioButton),
+        shape = shape,
+        color = preview.surface,
+        contentColor = preview.onSurface,
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(theme.label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (selected) Surface(shape = CircleShape, color = preview.primary, contentColor = preview.onPrimary) {
+                    Box(Modifier.size(21.dp), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_check), "Выбрано", modifier = Modifier.size(13.dp))
+                    }
+                }
+            }
+            Surface(
+                shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 7.dp, bottomEnd = 18.dp),
+                color = preview.surfaceContainerHigh, contentColor = preview.onSurface,
+            ) {
+                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Сейчас · 5/7", color = preview.tertiary, style = MaterialTheme.typography.labelSmall)
+                    Text("12:55", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("Физика", style = MaterialTheme.typography.labelLarge)
+                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(preview.outlineVariant)) {
+                        Box(Modifier.fillMaxWidth(0.65f).height(4.dp).clip(CircleShape).background(preview.primary))
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(preview.primary, preview.tertiary, preview.surfaceContainerHighest, preview.onSurface).forEach {
+                    Box(Modifier.size(15.dp).clip(CircleShape).background(it).border(1.dp, preview.outlineVariant, CircleShape))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SettingsScreen(
     modifier: Modifier,
@@ -1128,6 +1178,11 @@ private fun SettingsScreen(
     onPin: () -> Unit,
 ) {
     val context = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    var pageName by rememberSaveable { mutableStateOf<String?>(null) }
+    val page = SettingsPage.entries.firstOrNull { it.name == pageName }
+    var filter by rememberSaveable { mutableStateOf("all") }
+    var compact by rememberSaveable { mutableStateOf(true) }
     var pendingProfile by remember { mutableStateOf<Profile?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         pendingProfile?.let { model.alerts(it, allowed) }
@@ -1136,137 +1191,160 @@ private fun SettingsScreen(
     var accent by rememberSaveable(profile.key, appearance.accent) { mutableStateOf(appearance.accent) }
     var copied by remember { mutableStateOf(false) }
     val fmt = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm").withZone(ScheduleEngine.SCHOOL_ZONE)
-    val previewColor = parseHexOrNull(accent) ?: MaterialTheme.colorScheme.primary
+    val previewColor = parseHexOrNull(accent) ?: c.primary
+    BackHandler(enabled = page != null) { pageName = null }
 
-    LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            SettingsSection("Учебный профиль") {
-                Profiles(profile, model::select)
+    Column(modifier.fillMaxSize()) {
+        if (page != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { pageName = null }) { Text("‹ Назад") }
+                Text(page.title, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
         }
-        item {
-            SettingsSection("Оформление") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(RoseTheme.entries) { theme ->
-                        FilterChip(
-                            selected = appearance.theme == theme,
-                            onClick = { model.appearance(profile, appearance.copy(theme = theme)) },
-                            label = { Text(theme.label) },
-                            leadingIcon = {
-                                Box(
-                                    Modifier
-                                        .size(14.dp)
-                                        .clip(CircleShape)
-                                        .background(themePreviewColor(theme))
-                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-                                )
-                            },
-                        )
+        androidx.compose.runtime.key(pageName) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            when (page) {
+                null -> {
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+                            Text("Твой Rose", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                            Text("Настрой под себя", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                        }
+                    }
+                    items(SettingsPage.entries) { section ->
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                            SettingsTile(section) { pageName = section.name }
+                        }
                     }
                 }
-                OutlinedTextField(
-                    value = accent,
-                    onValueChange = { if (it.length <= 7) accent = it },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("HEX-акцент") },
-                    placeholder = { Text("#FFC0D2") },
-                    isError = !validAccent(accent),
-                    leadingIcon = {
-                        Box(
-                            Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .background(previewColor)
-                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                        )
-                    },
-                    supportingText = {
-                        Text("Пустое поле возвращает цвет темы. Акцент применяется при достаточном контрасте.")
-                    },
-                )
-                FilledTonalButton(
-                    enabled = validAccent(accent) && appearance.accent != accent,
-                    onClick = { model.appearance(profile, appearance.copy(accent = accent)) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Сохранить акцент")
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                SettingSwitch("Однотонный фон", appearance.solid) {
-                    model.appearance(profile, appearance.copy(solid = it))
-                }
-            }
-        }
-        item {
-            SettingsSection("Расписание и уведомления") {
-                Text(
-                    cached.at?.let { "Последняя синхронизация · ${fmt.format(it)} МСК" }
-                        ?: "Используется встроенное расписание",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (status.active || status.message != null) {
-                    Text(
-                        if (status.active) "Обновление…" else status.message.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        enabled = !status.active,
-                        onClick = { WidgetRuntime.requestSync(context, profile, true) },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text("Обновить")
+                SettingsPage.Studio -> {
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Найди свой цвет", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                            Text("${RoseTheme.entries.size} тем · приложение и виджеты", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                            ExpressiveChoices(listOf("all", "light", "dark"), filter,
+                                { when (it) { "light" -> "Светлые"; "dark" -> "Тёмные"; else -> "Все" } },
+                                { filter = it })
+                        }
                     }
-                    OutlinedButton(
-                        onClick = {
+                    val themes = RoseTheme.entries.filter {
+                        filter == "all" || (it != RoseTheme.System && (it.dark == (filter == "dark")))
+                    }
+                    items(themes.chunked(2), key = { it.first().name }) { pair ->
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { theme ->
+                                ThemeCard(theme, appearance.theme == theme, Modifier.weight(1f)) {
+                                    model.appearance(profile, appearance.copy(theme = theme, accent = ""))
+                                }
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        SettingsSection("Свой акцент") {
+                            OutlinedTextField(
+                                value = accent,
+                                onValueChange = { if (it.length <= 7) accent = it },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("HEX-цвет") },
+                                placeholder = { Text("#FFC0D2") },
+                                isError = !validAccent(accent),
+                                leadingIcon = {
+                                    Box(Modifier.size(20.dp).clip(CircleShape).background(previewColor)
+                                        .border(1.dp, c.outline, CircleShape))
+                                },
+                                supportingText = { Text("Цвет приложения и виджета. Rose подстраивает контраст для читаемости.") },
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilledTonalButton(
+                                    enabled = validAccent(accent) && appearance.accent != accent,
+                                    onClick = { model.appearance(profile, appearance.copy(accent = accent)) },
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("Применить") }
+                                OutlinedButton(
+                                    enabled = accent.isNotEmpty() || appearance.accent.isNotEmpty(),
+                                    onClick = { accent = ""; model.appearance(profile, appearance.copy(accent = "")) },
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("Сбросить") }
+                            }
+                        }
+                    }
+                }
+                SettingsPage.Widgets -> {
+                    item {
+                        SettingsSection("Предпросмотр") {
+                            ExpressiveChoices(listOf(true, false), compact,
+                                { if (it) "2 × 2" else "4 × 2" }, { compact = it })
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                WidgetPreview(profile, appearance, ScheduleEngine().state(model.app.schedule(profile)),
+                                    status, cached.at, compact = compact) {
+                                    WidgetRuntime.requestSync(context, profile, true)
+                                }
+                            }
+                            Text("Тема · ${appearance.theme.label}", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            OutlinedButton(onClick = { pageName = SettingsPage.Studio.name }, modifier = Modifier.fillMaxWidth()) { Text("Изменить тему") }
+                        }
+                    }
+                    item {
+                        SettingsSection("Параметры виджета") {
+                            SettingSwitch("Однотонный фон", appearance.solid) {
+                                model.appearance(profile, appearance.copy(solid = it))
+                            }
+                            Button(onClick = onPin, modifier = Modifier.fillMaxWidth()) { Text("Добавить виджет") }
+                        }
+                    }
+                }
+                SettingsPage.Schedule -> item {
+                    SettingsSection("Учебный профиль") {
+                        Text("Выбери расписание своего профиля", style = MaterialTheme.typography.bodyMedium)
+                        Profiles(profile, model::select)
+                    }
+                }
+                SettingsPage.Notifications -> item {
+                    SettingsSection("Напоминания") {
+                        SettingSwitch("За 5 минут до урока", profile in preferences.alerts) { enabled ->
+                            if (enabled && Build.VERSION.SDK_INT >= 33 && !WidgetRuntime.notificationsAllowed(context)) {
+                                pendingProfile = profile
+                                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else model.alerts(profile, enabled)
+                        }
+                        Text("Android может задерживать фоновые уведомления.", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                    }
+                }
+                SettingsPage.Sync -> item {
+                    SettingsSection("Данные расписания") {
+                        Text(cached.at?.let { "Последняя синхронизация · ${fmt.format(it)} МСК" }
+                            ?: "Используется встроенное расписание", style = MaterialTheme.typography.bodyMedium)
+                        if (status.active || status.message != null) {
+                            Text(if (status.active) "Обновление…" else status.message.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall, color = c.primary)
+                        }
+                        FilledTonalButton(enabled = !status.active, onClick = { WidgetRuntime.requestSync(context, profile, true) },
+                            modifier = Modifier.fillMaxWidth()) { Text("Обновить расписание") }
+                        OutlinedButton(onClick = {
                             val json = ScheduleJson.encode(model.app.schedule(profile))
                             context.getSystemService(ClipboardManager::class.java)
                                 .setPrimaryClip(ClipData.newPlainText("Rose Schedule", json))
                             copied = true
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(if (copied) "Скопировано" else "JSON")
+                        }, modifier = Modifier.fillMaxWidth()) { Text(if (copied) "Скопировано" else "Скопировать JSON") }
+                        Text("Часовой пояс школы: Europe/Moscow.", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                SettingSwitch("Уведомления за 5 минут", profile in preferences.alerts) { enabled ->
-                    if (enabled && Build.VERSION.SDK_INT >= 33 && !WidgetRuntime.notificationsAllowed(context)) {
-                        pendingProfile = profile
-                        permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else model.alerts(profile, enabled)
-                }
-                Text(
-                    "Android может задерживать фоновые обновления и уведомления. Время школы · Europe/Moscow.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        item {
-            SettingsSection("Виджет и приложение") {
-                OutlinedButton(
-                    onClick = onPin,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Добавить виджет на главный экран")
+                SettingsPage.About -> item {
+                    SettingsSection("Rose Schedule") {
+                        Text("Personal Edition", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        UpdateSettings(model.app.updater, AppVersions.current(context))
+                    }
                 }
             }
         }
-        item {
-            SettingsSection("Обновления") {
-                UpdateSettings(model.app.updater, AppVersions.current(context))
-            }
         }
     }
 }
@@ -1564,7 +1642,7 @@ class WidgetConfigActivity : ComponentActivity() {
             val appearance = preferences.appearance.getValue(profile)
             val schedule = rose.schedule(profile)
             val state = ScheduleEngine().state(schedule)
-            RoseMaterial(appearance.theme) {
+            RoseMaterial(appearance) {
                 Scaffold { padding ->
                     LazyColumn(
                         Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
