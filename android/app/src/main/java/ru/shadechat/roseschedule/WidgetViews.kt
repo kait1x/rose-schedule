@@ -256,12 +256,13 @@ object WidgetViews {
         val lesson = state.main
         val short = height < 145f
         val tiny = width < 145f
-        val inset = if (short || tiny) 6 else 10
+        val inset = if (short || tiny) 7 else 12
         val dark = ColorUtils.calculateLuminance(surface) < 0.5
         val neutral = if (dynamic != null) (if (dark) 0xFF252527.toInt() else 0xFFF0EFF0.toInt()) else surface
-        val cardInk = if (dynamic != null) (if (dark) 0xFFF2F2F4.toInt() else 0xFF202124.toInt()) else text
-        val muted = ColorUtils.blendARGB(cardInk, neutral, 0.24f)
-        val accent = if (dynamic != null) muted else primary
+        val ink = if (dynamic != null) (if (dark) 0xFFF2F2F4.toInt() else 0xFF202124.toInt()) else text
+        val muted = ColorUtils.blendARGB(ink, neutral, 0.25f)
+        val accent = if (dynamic != null) ink else primary
+        val available = (width - 2 * inset - 10f).coerceAtLeast(48f)
         fun label(id: Int, value: String, size: Float, color: Int) {
             remote.setTextViewText(id, value)
             remote.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
@@ -272,10 +273,47 @@ object WidgetViews {
             remote.setInt(id, "setBackgroundResource", drawable)
             if (Build.VERSION.SDK_INT >= 31) remote.setColorStateList(id, "setBackgroundTintList", tint?.let(ColorStateList::valueOf))
         }
+
+        // Launcher-reported dimensions can exceed the actual drawn content width.
+        // Measure the bold text with a conservative width budget before publishing.
+        val subjectPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        }
+        fun fits(value: String, size: Float, budget: Float = available): Boolean {
+            subjectPaint.textSize = size
+            return subjectPaint.measureText(value) <= budget
+        }
+        fun compactName(name: String): String = when (name) {
+            "Обществознание" -> "Общество"
+            "Физика (профиль)" -> "Физика проф."
+            "История (профиль)" -> "История проф."
+            "Физика (база)" -> "Физика баз."
+            "История (база)" -> "История баз."
+            "Разговоры о важном" -> "Разговоры"
+            "Русский язык" -> "Русский"
+            "Анализ текста" -> "Анализ текста"
+            "Физкультура" -> "Физ-ра"
+            else -> name
+        }
+        fun fitLabel(name: String, size: Float): Pair<String, Float> {
+            val shortName = compactName(name)
+            val candidates = listOf(name, shortName, tightFutureName(name, true)).distinct()
+            for (candidate in candidates) {
+                if (fits(candidate, size)) return candidate to size
+            }
+            for (font in listOf(size - 1f, size - 2f, 11f).filter { it >= 10f }) {
+                for (candidate in candidates.asReversed()) {
+                    if (fits(candidate, font)) return candidate to font
+                }
+            }
+            return shortName to 10f
+        }
+
         bg(R.id.widget_root, palette.surface, dynamic?.let { neutral })
-        remote.setInt(R.id.compact_card, "setBackgroundResource", android.R.color.transparent)
-        bg(R.id.refresh, palette.chip, dynamic?.let { ColorUtils.blendARGB(neutral, cardInk, 0.10f) })
+        bg(R.id.refresh, palette.chip, dynamic?.let { ColorUtils.blendARGB(neutral, ink, 0.10f) })
+        bg(R.id.compact_next, palette.chip, dynamic?.let { ColorUtils.blendARGB(neutral, ink, 0.08f) })
         remote.setViewPadding(R.id.widget_root, dp(context, inset), dp(context, inset), dp(context, inset), dp(context, inset))
+
         val recent = status.changedAt?.let { Duration.between(it, state.now).seconds in 0..44 } == true
         remote.setImageViewResource(R.id.refresh, when {
             status.active -> R.drawable.ic_hourglass
@@ -286,40 +324,47 @@ object WidgetViews {
         remote.setInt(R.id.refresh, "setColorFilter", muted)
         remote.setContentDescription(R.id.refresh, listOfNotNull("Обновить расписание", status.message,
             lastSync?.let { "Последняя синхронизация ${syncTime.format(it)} МСК" }).joinToString(". "))
+
         val date = lesson?.date ?: state.date
-        val dateLabel = when (date) {
-            state.date -> "Сегодня"
-            state.date.plusDays(1) -> "Завтра"
-            else -> date.shortDate()
+        val index = lesson?.let { state.day.indexOf(it) + 1 } ?: 0
+        val count = if (index > 0) "$index/${state.day.size}" else ""
+        val header = when {
+            lesson == null -> "Rose"
+            date == state.date.plusDays(1) -> "Завтра"
+            date != state.date -> date.shortDate()
+            state.mode == Mode.ACTIVE -> if (tiny) "Урок $count" else "Сейчас · $count"
+            state.mode == Mode.BREAK -> "Перемена"
+            else -> "Сегодня"
         }
-        val header = if (tiny || dateLabel == date.shortDate()) dateLabel else "$dateLabel · ${date.shortDate()}"
         label(R.id.date, header, if (tiny) 10f else 11f, muted)
+        val time = if (lesson == null) "" else if (state.mode == Mode.ACTIVE) lesson.bell.end.toString() else lesson.bell.start.toString()
         val mode = when {
-            lesson == null -> "ОТДЫХ"
-            state.mode == Mode.ACTIVE -> "СЕЙЧАС"
-            state.mode == Mode.BREAK -> "ПЕРЕМЕНА"
-            else -> "СЛЕДУЮЩИЙ"
+            lesson == null -> ""
+            state.mode == Mode.ACTIVE -> "ДО КОНЦА УРОКА"
+            else -> "НАЧАЛО УРОКА"
         }
-        val count = if (lesson != null) " · ${state.day.indexOf(lesson) + 1}/${state.day.size}" else ""
-        label(R.id.mode, mode + count, if (tiny) 8.5f else 10f, accent)
-        val subject = lesson?.name ?: "Нет уроков"
-        val compactSubject = when (subject) {
-            "Физика (профиль)" -> if (tiny || short) "Физ. проф." else "Физика\nпроф."
-            "История (профиль)" -> if (tiny || short) "Ист. проф." else "История\nпроф."
-            "Физика (база)" -> "Физика баз."
-            "История (база)" -> "История баз."
-            else -> if (tiny || short) tightFutureName(subject, true) else subject
-        }
-        remote.setInt(R.id.subject, "setMaxLines", if (short && height < 125f) 1 else 2)
-        label(R.id.subject, compactSubject, if (short || tiny) 13f else 17f, cardInk)
-        remote.setContentDescription(R.id.subject, subject)
-        val time = state.widgetTime().orEmpty()
+        show(R.id.mode, !short && mode.isNotEmpty())
+        label(R.id.mode, mode, 9f, muted)
+        val timeSize = if (short || tiny) 24f else 32f
         show(R.id.bell, time.isNotEmpty())
-        label(R.id.bell, time, if (tiny || short) 10.5f else 13f, muted)
+        label(R.id.bell, time, timeSize, accent)
+        remote.setContentDescription(R.id.bell, if (state.mode == Mode.ACTIVE) "Урок до $time" else "Начало урока в $time")
+        val subject = lesson?.name ?: "Нет уроков"
+        val (subjectText, subjectSize) = fitLabel(subject, if (tiny || short) 13f else 17f)
+        label(R.id.subject, subjectText, subjectSize, ink)
+        remote.setContentDescription(R.id.subject, subject)
         val next = state.following.firstOrNull()
-        val footer = if (next != null) "Далее · ${tightFutureName(next.name, tiny)}" else if (lesson != null) "Последний урок дня" else profile.label
+        val footer = when {
+            next != null -> {
+                val name = tightFutureName(next.name, true)
+                val full = "Далее · $name"
+                if (fits(full, 10f, available - 8f)) full else name
+            }
+            lesson != null -> if (tiny) "Последний" else "Последний урок"
+            else -> profile.label
+        }
         show(R.id.compact_next, !short)
-        label(R.id.compact_next, footer, if (tiny) 10f else 11f, muted)
+        label(R.id.compact_next, footer, 10f, muted)
         if (next != null) remote.setContentDescription(R.id.compact_next, "Далее ${next.name}, ${next.bell.start}")
         val progress = if (date == state.date && state.today.isNotEmpty()) state.done.toFloat() / state.today.size else 0f
         show(R.id.compact_progress, height >= 160f && date == state.date && state.today.isNotEmpty())

@@ -5,41 +5,44 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/rose_surface"
-    android:padding="10dp">
+    android:padding="12dp">
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="28dp"
+        android:layout_height="26dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
         <TextView android:id="@id/date" style="@style/Widget.Rose.Label"
             android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:layout_marginStart="3dp" android:textStyle="bold" />
+            android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
         <ImageButton android:id="@id/refresh"
-            android:layout_width="28dp" android:layout_height="28dp"
-            android:layout_marginStart="3dp" android:background="@drawable/rose_chip"
+            android:layout_width="26dp" android:layout_height="26dp"
+            android:layout_marginStart="2dp" android:background="@drawable/rose_chip"
             android:contentDescription="@string/refresh_schedule" android:padding="7dp"
             android:scaleType="centerInside" android:src="@drawable/ic_refresh" />
     </LinearLayout>
     <LinearLayout android:id="@+id/compact_card"
         android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:layout_marginTop="4dp"
-        android:orientation="vertical" android:gravity="center_vertical"
-        android:paddingHorizontal="3dp" android:paddingVertical="3dp"
-        android:background="@android:color/transparent">
+        android:layout_weight="1" android:orientation="vertical"
+        android:gravity="center_vertical">
         <TextView android:id="@id/mode" style="@style/Widget.Rose.Label"
-            android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@id/subject" style="@style/Widget.Rose.Label"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="3dp" android:maxLines="2" android:textStyle="bold" />
+            android:maxLines="1" android:ellipsize="end" android:letterSpacing="0.03"
+            android:fontFamily="sans-serif-medium" />
         <TextView android:id="@id/bell" style="@style/Widget.Rose.Label"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="3dp" android:fontFeatureSettings="tnum" />
+            android:layout_marginTop="1dp" android:maxLines="1" android:ellipsize="end"
+            android:fontFamily="sans-serif" android:textStyle="bold"
+            android:letterSpacing="-0.045" android:fontFeatureSettings="tnum" />
+        <TextView android:id="@id/subject" style="@style/Widget.Rose.Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end"
+            android:fontFamily="sans-serif" android:textStyle="bold" />
     </LinearLayout>
     <TextView android:id="@+id/compact_next" style="@style/Widget.Rose.Label"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="5dp" android:layout_marginStart="3dp" />
+        android:layout_marginTop="3dp" android:paddingHorizontal="6dp" android:paddingVertical="4dp"
+        android:background="@drawable/rose_chip" android:maxLines="1" android:ellipsize="end" />
     <ProgressBar android:id="@+id/compact_progress" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="5dp"
-        android:layout_marginTop="4dp" android:layout_marginHorizontal="3dp"
-        android:indeterminate="false" android:max="100" />
+        android:layout_width="match_parent" android:layout_height="4dp"
+        android:layout_marginTop="5dp" android:indeterminate="false" android:max="100" />
 </LinearLayout>

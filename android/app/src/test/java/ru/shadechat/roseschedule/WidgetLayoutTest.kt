@@ -39,7 +39,13 @@ class WidgetLayoutTest {
         root.draw(Canvas(bitmap))
         File("build/widget-shots").mkdirs()
         File("build/widget-shots/$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        return clipped(root)
+        val failures = clipped(root).toMutableList()
+        if (width < 238f) {
+            val subject = root.findViewById<TextView>(R.id.subject)
+            if (subject.lineCount != 1) failures += "compact subject wraps"
+            if ((subject.layout?.getEllipsisCount(0) ?: 0) > 0) failures += "compact subject is ellipsized: ${subject.text}"
+        }
+        return failures
     }
 
     /** Visible text and icons that got less height than they need, or stick out of their parent. */
@@ -86,7 +92,7 @@ class WidgetLayoutTest {
     @Test fun compactWidgetFitsActiveAndUpcomingLessons() {
         val cases = listOf(170f to 170f, 145f to 150f, 130f to 132f, 110f to 112f)
         val failures = cases.flatMap { (w, h) ->
-            listOf("08:25", "11:30", "21:07").flatMap { time ->
+            listOf("08:25", "09:25", "10:25", "11:30", "12:25", "13:15", "14:00", "21:07").flatMap { time ->
                 render("compact-$w-$h-${time.replace(':', '-')}", w, h, 1.15f, time).map { "$w × $h $time: $it" }
             }
         }
