@@ -27,6 +27,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.heightIn
@@ -382,7 +384,13 @@ private fun RoseScreen(model: RoseViewModel) {
                 }
             },
         ) { padding ->
-            if (config && profile != null) {
+            if (profile == null) {
+                ProfileOnboarding(
+                    modifier = Modifier.padding(padding),
+                    updater = model.app.updater,
+                    onContinue = model::select,
+                )
+            } else if (config) {
                 SettingsScreen(
                     Modifier.padding(padding), profile, appearance, preferences, cached, status, model,
                     onPin = { help = true },
@@ -394,83 +402,70 @@ private fun RoseScreen(model: RoseViewModel) {
                     contentPadding = PaddingValues(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (profile == null) {
-                        item(key = "chooseProfile") {
-                            Column(
-                                Modifier.fillMaxWidth().padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Text("Выберите учебный профиль", style = MaterialTheme.typography.headlineSmall)
-                                Profiles(null, model::select)
-                                UpdateBanner(model.app.updater)
-                            }
-                        }
-                    } else {
-                        if (dayTab == "week") {
-                            item(key = "week") {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Text("Расписание недели", style = MaterialTheme.typography.headlineSmall)
-                                    Text("${start.shortDate()} — ${start.plusDays(6).shortDate()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    ExpressiveChoices(
-                                        options = listOf(0L, 1L), selected = offset,
-                                        label = { if (it == 0L) "Текущая" else "Следующая" },
-                                        onSelect = { offset = it },
-                                    )
-                                }
-                            }
-                            items(7, key = { "week-${start.plusDays(it.toLong())}" }) { i ->
-                                val date = start.plusDays(i.toLong())
-                                WeekDay(profile, date, state.date, engine.lessons(schedule, date), schedule, now, model)
-                            }
-                        } else {
-                            val date = if (dayTab == "tomorrow") state.date.plusDays(1) else state.date
-                            val lessons = engine.lessons(schedule, date)
-                            item(key = "day-summary-$dayTab") {
-                                DayHeading(
-                                    date, profile, lessons, status,
-                                    onRefresh = { WidgetRuntime.requestSync(activity, profile, true) },
-                                )
-                            }
-                            if (dayTab == "today") {
-                                item(key = "current-lesson") {
-                                    CurrentLessonHero(state)
-                                }
-                            }
-                            item(key = "daily-$date") {
-                                WeekDay(profile, date, state.date, lessons, schedule, now, model, showDateHeader = false)
-                            }
-                            if (dayTab == "today") {
-                                val tomorrow = state.date.plusDays(1)
-                                item(key = "pack-tomorrow") {
-                                    TomorrowPackCard(tomorrow, engine.lessons(schedule, tomorrow)) {
-                                        dayTab = "tomorrow"
-                                        scope.launch { list.scrollToItem(0) }
-                                    }
-                                }
-                            }
-                        }
-                        item(key = "tools") {
+                    if (dayTab == "week") {
+                        item(key = "week") {
                             Column(
                                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                UpdateBanner(model.app.updater)
-                                TextButton(
-                                    onClick = { showWidgetPreview = !showWidgetPreview },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(if (showWidgetPreview) "Скрыть предпросмотр виджета" else "Предпросмотр виджета")
-                                }
-                                AnimatedVisibility(visible = showWidgetPreview) {
-                                    WidgetPreview(visibleProfile, appearance, state, status, cached.at) {
-                                        WidgetRuntime.requestSync(activity, profile, true)
-                                    }
-                                }
-                                Profiles(profile, model::select)
+                                Text("Расписание недели", style = MaterialTheme.typography.headlineSmall)
+                                Text("${start.shortDate()} — ${start.plusDays(6).shortDate()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                ExpressiveChoices(
+                                    options = listOf(0L, 1L), selected = offset,
+                                    label = { if (it == 0L) "Текущая" else "Следующая" },
+                                    onSelect = { offset = it },
+                                )
                             }
+                        }
+                        items(7, key = { "week-${start.plusDays(it.toLong())}" }) { i ->
+                            val date = start.plusDays(i.toLong())
+                            WeekDay(profile, date, state.date, engine.lessons(schedule, date), schedule, now, model)
+                        }
+                    } else {
+                        val date = if (dayTab == "tomorrow") state.date.plusDays(1) else state.date
+                        val lessons = engine.lessons(schedule, date)
+                        item(key = "day-summary-$dayTab") {
+                            DayHeading(
+                                date, profile, lessons, status,
+                                onRefresh = { WidgetRuntime.requestSync(activity, profile, true) },
+                            )
+                        }
+                        if (dayTab == "today") {
+                            item(key = "current-lesson") {
+                                CurrentLessonHero(state)
+                            }
+                        }
+                        item(key = "daily-$date") {
+                            WeekDay(profile, date, state.date, lessons, schedule, now, model, showDateHeader = false)
+                        }
+                        if (dayTab == "today") {
+                            val tomorrow = state.date.plusDays(1)
+                            item(key = "pack-tomorrow") {
+                                TomorrowPackCard(tomorrow, engine.lessons(schedule, tomorrow)) {
+                                    dayTab = "tomorrow"
+                                    scope.launch { list.scrollToItem(0) }
+                                }
+                            }
+                        }
+                    }
+                    item(key = "tools") {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            UpdateBanner(model.app.updater)
+                            TextButton(
+                                onClick = { showWidgetPreview = !showWidgetPreview },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(if (showWidgetPreview) "Скрыть предпросмотр виджета" else "Предпросмотр виджета")
+                            }
+                            AnimatedVisibility(visible = showWidgetPreview) {
+                                WidgetPreview(visibleProfile, appearance, state, status, cached.at) {
+                                    WidgetRuntime.requestSync(activity, profile, true)
+                                }
+                            }
+                            Profiles(profile, model::select)
                         }
                     }
                 }
@@ -479,6 +474,185 @@ private fun RoseScreen(model: RoseViewModel) {
 
         if (help) {
             PinDialog(activity, visibleProfile) { help = false }
+        }
+    }
+}
+
+@Composable
+private fun ProfileOnboarding(
+    modifier: Modifier = Modifier,
+    updater: AppUpdater,
+    onContinue: (Profile) -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    var choiceKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val choice = Profile.from(choiceKey)
+    Column(
+        modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Spacer(Modifier.height(6.dp))
+            // The welcome mark uses the same asymmetric geometry as the rest of Rose.
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 15.dp, bottomStart = 15.dp, bottomEnd = 32.dp),
+                    color = c.primaryContainer,
+                    contentColor = c.onPrimaryContainer,
+                ) {
+                    Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_rose), null, modifier = Modifier.size(29.dp))
+                    }
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = c.surfaceContainerHigh,
+                    contentColor = c.tertiary,
+                ) {
+                    Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_book), null, modifier = Modifier.size(19.dp))
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Text("ПЕРВЫЙ ЗАПУСК", style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(
+                    "Твоя школа.\nТвой ритм.",
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = c.onSurface,
+                )
+                Text(
+                    "Выбери профиль, чтобы видеть свои уроки, домашние задания и расписание в виджете.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.onSurfaceVariant,
+                )
+            }
+            Column(
+                Modifier.fillMaxWidth().selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    "Учебный профиль",
+                    Modifier.padding(start = 4.dp, top = 3.dp, bottom = 3.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = c.onSurfaceVariant,
+                )
+                Profile.entries.forEach { profile ->
+                    OnboardingProfileCard(profile, selected = profile == choice) {
+                        choiceKey = profile.key
+                    }
+                }
+            }
+            UpdateBanner(updater)
+            Spacer(Modifier.height(4.dp))
+        }
+        Surface(color = c.surface, modifier = Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    enabled = choice != null,
+                    onClick = { choice?.let(onContinue) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(28.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Открыть расписание", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(10.dp))
+                        Icon(painterResource(R.drawable.ic_chevron_right), null, modifier = Modifier.size(19.dp))
+                    }
+                }
+                Text(
+                    "Профиль можно изменить в настройках",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingProfileCard(profile: Profile, selected: Boolean, onSelect: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val isPhysics = profile == Profile.PHYSICS
+    val accent = if (isPhysics) c.primary else c.tertiary
+    val iconBackground = if (isPhysics) c.primaryContainer else c.tertiaryContainer
+    val iconInk = if (isPhysics) c.onPrimaryContainer else c.onTertiaryContainer
+    val fill by animateColorAsState(
+        if (selected) lerp(c.surfaceContainerHigh, accent, 0.13f) else c.surfaceContainerLow,
+        label = "profile card tone",
+    )
+    val borderColor by animateColorAsState(
+        if (selected) accent else c.outlineVariant.copy(alpha = 0.36f),
+        label = "profile card outline",
+    )
+    val outer by animateDpAsState(if (selected) 28.dp else 22.dp, label = "profile outer corner")
+    val inner by animateDpAsState(if (selected) 28.dp else 9.dp, label = "profile inner corner")
+    val shape = if (isPhysics) RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)
+        else RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer)
+    Surface(
+        modifier = Modifier.fillMaxWidth().clip(shape).border(if (selected) 2.dp else 1.dp, borderColor, shape)
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
+        shape = shape,
+        color = fill,
+        contentColor = c.onSurface,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 98.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val iconRadius by animateDpAsState(if (selected) 30.dp else 18.dp, label = "profile emblem shape")
+            Surface(
+                shape = if (isPhysics) RoundedCornerShape(topStart = iconRadius, topEnd = 12.dp, bottomStart = 12.dp, bottomEnd = iconRadius)
+                    else RoundedCornerShape(topStart = 12.dp, topEnd = iconRadius, bottomStart = iconRadius, bottomEnd = 12.dp),
+                color = iconBackground, contentColor = iconInk,
+            ) {
+                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        painterResource(if (isPhysics) R.drawable.ic_atom else R.drawable.ic_globe),
+                        null, modifier = Modifier.size(29.dp),
+                    )
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(profile.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    if (isPhysics) "Физика и математика" else "Общество и экономика",
+                    color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Box(
+                Modifier.size(25.dp).clip(CircleShape)
+                    .background(if (selected) accent else Color.Transparent)
+                    .border(1.5.dp, if (selected) accent else c.outline, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected) Icon(
+                    painterResource(R.drawable.ic_check),
+                    null,
+                    tint = if (isPhysics) c.onPrimary else c.onTertiary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
     }
 }
