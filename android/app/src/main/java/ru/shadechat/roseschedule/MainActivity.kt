@@ -20,7 +20,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
@@ -32,6 +43,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,6 +118,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
@@ -307,7 +320,14 @@ private fun RoseScreen(model: RoseViewModel) {
     val engine = ScheduleEngine(Clock.fixed(now, ScheduleEngine.SCHOOL_ZONE))
     val state = engine.state(schedule)
     val start = engine.weekStart(state.date, offset.toInt())
-    val list = rememberLazyListState()
+    val todayList = rememberLazyListState()
+    val tomorrowList = rememberLazyListState()
+    val weekList = rememberLazyListState()
+    fun listFor(tab: String) = when (tab) {
+        "tomorrow" -> tomorrowList
+        "week" -> weekList
+        else -> todayList
+    }
 
     LaunchedEffect(resume) {
         while (true) {
@@ -322,65 +342,57 @@ private fun RoseScreen(model: RoseViewModel) {
             config = false
             dayTab = "today"
             offset = 0
-            list.scrollToItem(0)
+            todayList.scrollToItem(0)
         }
     }
 
     RoseMaterial(appearance.theme) {
+        AnimatedContent(
+            targetState = profile,
+            contentKey = { it == null },
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                (fadeIn(tween(300, delayMillis = 65)) +
+                    scaleIn(initialScale = 0.94f, animationSpec = spring(dampingRatio = 0.82f, stiffness = 330f)) +
+                    slideInVertically(tween(440, easing = FastOutSlowInEasing)) { it / 12 })
+                    .togetherWith(fadeOut(tween(180)) +
+                        scaleOut(targetScale = 0.97f, animationSpec = tween(220)) +
+                        slideOutVertically(tween(230)) { -it / 16 })
+            },
+            label = "Rose welcome to timetable",
+        ) { shownProfile ->
+        val profile = shownProfile
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-                Column {
-                TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_rose),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(28.dp),
-                            )
-                            Text(
-                                if (config) "Настройки" else "Rose",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    },
-                    actions = {
+                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).statusBarsPadding()) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_rose), null,
+                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(25.dp))
+                        Text(if (config) "Настройки" else "Rose", Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         if (profile != null && !config) {
-                            TextButton(onClick = { help = true }) {
-                                Text("Виджет")
+                            IconButton(onClick = { help = true }) {
+                                Icon(painterResource(R.drawable.ic_screen), "Виджеты", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         if (profile != null) {
-                            TextButton(onClick = { config = !config }) {
-                                Text(if (config) "Готово" else "Настройки")
+                            IconButton(onClick = { config = !config }) {
+                                Icon(painterResource(if (config) R.drawable.ic_check else R.drawable.ic_settings),
+                                    if (config) "Готово" else "Настройки", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                    },
-                )
-                if (profile != null && !config) {
-                    ExpressiveChoices(
-                        options = listOf("today", "tomorrow", "week"),
-                        selected = dayTab,
-                        label = { when (it) {
-                            "today" -> "Сегодня"
-                            "tomorrow" -> "Завтра"
-                            else -> "Неделя"
-                        } },
-                        onSelect = {
-                            dayTab = it
-                            scope.launch { list.scrollToItem(0) }
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-                    )
-                }
+                    }
+                    if (profile != null && !config) {
+                        DashboardTabs(dayTab) { tab ->
+                            dayTab = tab
+                            scope.launch { listFor(tab).scrollToItem(0) }
+                        }
+                    }
                 }
             },
         ) { padding ->
@@ -396,13 +408,23 @@ private fun RoseScreen(model: RoseViewModel) {
                     onPin = { help = true },
                 )
             } else {
-                LazyColumn(
-                    state = list,
+                AnimatedContent(
+                    targetState = dayTab,
                     modifier = Modifier.fillMaxSize().padding(padding),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    transitionSpec = {
+                        (fadeIn(tween(220, delayMillis = 40)) +
+                            slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it / 28 })
+                            .togetherWith(fadeOut(tween(110)))
+                    },
+                    label = "Schedule day transition",
+                ) { tab ->
+                LazyColumn(
+                    state = listFor(tab),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (dayTab == "week") {
+                    if (tab == "week") {
                         item(key = "week") {
                             Column(
                                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -422,15 +444,15 @@ private fun RoseScreen(model: RoseViewModel) {
                             WeekDay(profile, date, state.date, engine.lessons(schedule, date), schedule, now, model)
                         }
                     } else {
-                        val date = if (dayTab == "tomorrow") state.date.plusDays(1) else state.date
+                        val date = if (tab == "tomorrow") state.date.plusDays(1) else state.date
                         val lessons = engine.lessons(schedule, date)
-                        item(key = "day-summary-$dayTab") {
+                        item(key = "day-summary-$tab") {
                             DayHeading(
                                 date, profile, lessons, status,
                                 onRefresh = { WidgetRuntime.requestSync(activity, profile, true) },
                             )
                         }
-                        if (dayTab == "today") {
+                        if (tab == "today") {
                             item(key = "current-lesson") {
                                 CurrentLessonHero(state)
                             }
@@ -438,12 +460,12 @@ private fun RoseScreen(model: RoseViewModel) {
                         item(key = "daily-$date") {
                             WeekDay(profile, date, state.date, lessons, schedule, now, model, showDateHeader = false)
                         }
-                        if (dayTab == "today") {
+                        if (tab == "today") {
                             val tomorrow = state.date.plusDays(1)
                             item(key = "pack-tomorrow") {
                                 TomorrowPackCard(tomorrow, engine.lessons(schedule, tomorrow)) {
                                     dayTab = "tomorrow"
-                                    scope.launch { list.scrollToItem(0) }
+                                    scope.launch { tomorrowList.scrollToItem(0) }
                                 }
                             }
                         }
@@ -469,7 +491,9 @@ private fun RoseScreen(model: RoseViewModel) {
                         }
                     }
                 }
+                }
             }
+        }
         }
 
         if (help) {
@@ -708,36 +732,65 @@ private fun <T> ExpressiveChoices(
 }
 
 @Composable
+private fun DashboardTabs(selected: String, onSelect: (String) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val options = listOf("today" to "Сегодня", "tomorrow" to "Завтра", "week" to "Неделя")
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = c.surfaceContainerLow,
+    ) {
+        Row(Modifier.fillMaxWidth().padding(4.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            options.forEach { (key, title) ->
+                val checked = key == selected
+                val radius by animateDpAsState(if (checked) 24.dp else 12.dp,
+                    animationSpec = spring(dampingRatio = 0.72f, stiffness = 450f), label = "day tab shape")
+                val fill by animateColorAsState(if (checked) c.secondaryContainer else Color.Transparent,
+                    label = "day tab tone")
+                val textColor by animateColorAsState(if (checked) c.onSecondaryContainer else c.onSurfaceVariant,
+                    label = "day tab ink")
+                val shape = RoundedCornerShape(radius)
+                Box(
+                    Modifier.weight(1f).clip(shape).background(fill)
+                        .selectable(checked, onClick = { onSelect(key) }, role = Role.Tab)
+                        .heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(title, style = MaterialTheme.typography.labelLarge,
+                        color = textColor, fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun DayHeading(
     date: LocalDate, profile: Profile, lessons: List<Lesson>, status: SyncStatus, onRefresh: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(date.shortDate(), color = c.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("·  ${profile.label}", color = c.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+            }
+            Text(date.dayName(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(
-                "${date.shortDate()}  ·  ${profile.label}  ·  МСК",
-                style = MaterialTheme.typography.labelLarge,
-                color = c.onSurfaceVariant,
-            )
-            Text(date.dayName(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Text(
-                if (lessons.isEmpty()) "Свободный день" else "${lessons.size} уроков  /  ${lessons.first().bell.start}–${lessons.last().bell.end}",
-                color = c.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
+                if (lessons.isEmpty()) "Свободный день" else "${lessons.size} уроков · ${lessons.first().bell.start}–${lessons.last().bell.end}",
+                color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
             )
         }
-        Surface(
-            shape = RoundedCornerShape(topStart = 18.dp, topEnd = 32.dp, bottomStart = 32.dp, bottomEnd = 18.dp),
-            color = c.surfaceContainerHigh, contentColor = c.primary,
-        ) {
-            IconButton(onClick = onRefresh, enabled = !status.active, modifier = Modifier.size(52.dp)) {
+        Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerHigh, contentColor = c.primary) {
+            IconButton(onClick = onRefresh, enabled = !status.active, modifier = Modifier.size(48.dp)) {
                 Icon(painterResource(if (status.active) R.drawable.ic_hourglass else R.drawable.ic_refresh),
                     contentDescription = if (status.active) "Синхронизация" else "Обновить расписание",
-                    modifier = Modifier.size(24.dp))
+                    modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -750,60 +803,64 @@ private fun CurrentLessonHero(state: ScheduleState) {
     val current = state.main?.takeIf { it.date == state.date }
     val complete = state.mode == Mode.FINISHED || state.mode == Mode.FREE || current == null
     val label = when {
-        state.mode == Mode.ACTIVE && current != null -> "Сейчас · ${state.day.indexOf(current) + 1} из ${state.day.size}"
-        state.mode == Mode.BREAK && current != null -> "Перемена · далее"
+        state.mode == Mode.ACTIVE && current != null -> "Сейчас"
+        state.mode == Mode.BREAK && current != null -> "Перемена"
         current != null -> "Первый урок"
         state.today.isNotEmpty() -> "День завершён"
         else -> "Свободный день"
     }
     val title = current?.name ?: if (state.today.isNotEmpty()) "Уроки закончились" else "Сегодня отдыхаем"
-    val timeLabel = when {
-        current == null -> null
-        state.mode == Mode.ACTIVE -> "До"
-        else -> "В"
-    }
-    val time = if (current == null) null else if (state.mode == Mode.ACTIVE) current.bell.end.toString() else current.bell.start.toString()
+    val time = if (current == null) null else if (state.mode == Mode.ACTIVE) "До ${current.bell.end}" else "В ${current.bell.start}"
     val progress = if (state.today.isEmpty()) 0f else state.done.toFloat() / state.today.size
     val animated by animateFloatAsState(progress, label = "completed lessons")
     val fill by animateColorAsState(
-        if (complete) c.surfaceContainer else lerp(c.surfaceContainerHigh, c.primary, 0.13f),
+        if (complete) c.surfaceContainer else lerp(c.surfaceContainer, c.tertiary, 0.13f),
         label = "current lesson tone",
     )
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 14.dp, bottomStart = 14.dp, bottomEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 12.dp, bottomEnd = 28.dp),
         color = fill, contentColor = c.onSurface,
     ) {
-        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(
-                    shape = RoundedCornerShape(topStart = 20.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 20.dp),
-                    color = lerp(c.surfaceContainerHighest, c.tertiary, 0.17f),
-                    contentColor = c.tertiary,
+                    shape = RoundedCornerShape(topStart = 16.dp, topEnd = 7.dp, bottomStart = 7.dp, bottomEnd = 16.dp),
+                    color = c.tertiaryContainer, contentColor = c.onTertiaryContainer,
                 ) {
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(33.dp), contentAlignment = Alignment.Center) {
                         Icon(painterResource(if (complete) R.drawable.ic_check else WidgetViews.subjectIcon(current?.name.orEmpty())),
-                            contentDescription = null, modifier = Modifier.size(23.dp))
+                            contentDescription = null, modifier = Modifier.size(19.dp))
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(label, color = c.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                    Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
+                Text(label, Modifier.weight(1f), color = c.tertiary,
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 if (time != null) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(timeLabel.orEmpty(), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
-                        Text(time, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Surface(shape = CircleShape, color = c.secondaryContainer, contentColor = c.onSecondaryContainer) {
+                        Text(time, Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
+            Text(
+                title,
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 23.sp, lineHeight = 28.sp, lineBreak = LineBreak.Heading,
+                ),
+                fontWeight = FontWeight.Bold,
+            )
             if (state.today.isNotEmpty()) {
-                LinearWavyProgressIndicator(
-                    progress = { animated },
-                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = c.primary,
-                    trackColor = c.onSurface.copy(alpha = 0.10f),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LinearWavyProgressIndicator(
+                        progress = { animated },
+                        modifier = Modifier.weight(1f).height(8.dp),
+                        color = c.tertiary,
+                        trackColor = c.onSurface.copy(alpha = 0.10f),
+                    )
+                    Text("${state.done}/${state.today.size}", style = MaterialTheme.typography.labelSmall,
+                        color = c.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }
@@ -895,7 +952,7 @@ private fun ExpressiveToday(state: ScheduleState, status: SyncStatus, onRefresh:
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary) {
+                    Surface(shape = CircleShape, color = colors.tertiary, contentColor = colors.onTertiary) {
                         Icon(
                             painterResource(R.drawable.ic_clock),
                             contentDescription = null,
@@ -1247,7 +1304,7 @@ private fun WeekDay(
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 4.dp),
@@ -1256,9 +1313,10 @@ private fun WeekDay(
             Column(Modifier.weight(1f)) {
                 Text(
                     if (showDateHeader) "${date.dayName()} · ${date.shortDate()}" else "Уроки",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                 )
-                Text(
+                if (showDateHeader || changed || holiday || lessons.isEmpty()) Text(
                     when {
                         changed -> "Изменённое расписание"
                         holiday -> "Каникулы"
@@ -1294,17 +1352,17 @@ private fun WeekDay(
             val finished = lesson.end <= now
             val hasHomework = !lesson.homework.isNullOrBlank()
             val fill by animateColorAsState(
-                if (active) lerp(colors.surfaceContainerHigh, colors.primary, 0.15f)
-                else colors.surfaceContainerLow,
+                if (active) lerp(colors.surfaceContainerHigh, colors.tertiary, 0.17f)
+                else if (finished) colors.surface else colors.surfaceContainerLow,
                 label = "lesson tone",
             )
-            val inner by animateDpAsState(if (active) 18.dp else 5.dp, label = "lesson shape")
+            val inner by animateDpAsState(if (active) 18.dp else 7.dp, label = "lesson shape")
             val top = if (lesson == lessons.firstOrNull()) 22.dp else inner
             val bottom = if (lesson == lessons.lastOrNull()) 22.dp else inner
             val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
             Row(
                 Modifier.fillMaxWidth().clip(shape).background(fill).clickable(onClick = { selected = lesson })
-                    .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 7.dp),
+                    .heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -1316,14 +1374,16 @@ private fun WeekDay(
                     }
                 } else {
                     Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
-                        Text("${index + 1}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+                        if (finished) Icon(painterResource(R.drawable.ic_check), contentDescription = "Урок завершён",
+                            tint = colors.onSurfaceVariant, modifier = Modifier.size(15.dp))
+                        else Text("${index + 1}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(
                         lesson.name,
-                        color = if (active) colors.primary else if (finished) colors.onSurfaceVariant else colors.onSurface,
-                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (active) colors.tertiary else if (finished) colors.onSurfaceVariant else colors.onSurface,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 20.sp),
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
@@ -1338,7 +1398,7 @@ private fun WeekDay(
                         style = MaterialTheme.typography.bodySmall.merge(TextStyle(fontFeatureSettings = "tnum")),
                     )
                     lesson.homework?.takeIf { it.isNotBlank() }?.let {
-                        Text("ДЗ · $it", style = MaterialTheme.typography.bodySmall, color = colors.tertiary)
+                        Text("ДЗ · $it", style = MaterialTheme.typography.bodySmall, color = colors.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Column(Modifier.width(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
