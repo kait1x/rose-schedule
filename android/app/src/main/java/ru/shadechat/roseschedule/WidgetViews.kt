@@ -257,8 +257,11 @@ object WidgetViews {
         val short = height < 145f
         val tiny = width < 145f
         val inset = if (short || tiny) 6 else 10
-        val cardTone = dynamic?.primaryContainer?.toArgb()
-        val cardInk = dynamic?.onPrimaryContainer?.toArgb() ?: palette.onPrimaryContainer
+        val dark = ColorUtils.calculateLuminance(surface) < 0.5
+        val neutral = if (dynamic != null) (if (dark) 0xFF252527.toInt() else 0xFFF0EFF0.toInt()) else surface
+        val cardInk = if (dynamic != null) (if (dark) 0xFFF2F2F4.toInt() else 0xFF202124.toInt()) else text
+        val muted = ColorUtils.blendARGB(cardInk, neutral, 0.24f)
+        val accent = if (dynamic != null) muted else primary
         fun label(id: Int, value: String, size: Float, color: Int) {
             remote.setTextViewText(id, value)
             remote.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
@@ -269,9 +272,9 @@ object WidgetViews {
             remote.setInt(id, "setBackgroundResource", drawable)
             if (Build.VERSION.SDK_INT >= 31) remote.setColorStateList(id, "setBackgroundTintList", tint?.let(ColorStateList::valueOf))
         }
-        bg(R.id.widget_root, palette.surface, dynamic?.let { surface })
-        bg(R.id.compact_card, palette.primaryContainer, cardTone)
-        bg(R.id.refresh, palette.chip, dynamic?.surfaceContainerHigh?.toArgb())
+        bg(R.id.widget_root, palette.surface, dynamic?.let { neutral })
+        remote.setInt(R.id.compact_card, "setBackgroundResource", android.R.color.transparent)
+        bg(R.id.refresh, palette.chip, dynamic?.let { ColorUtils.blendARGB(neutral, cardInk, 0.10f) })
         remote.setViewPadding(R.id.widget_root, dp(context, inset), dp(context, inset), dp(context, inset), dp(context, inset))
         val recent = status.changedAt?.let { Duration.between(it, state.now).seconds in 0..44 } == true
         remote.setImageViewResource(R.id.refresh, when {
@@ -280,7 +283,7 @@ object WidgetViews {
             recent -> R.drawable.ic_sync_issue
             else -> R.drawable.ic_refresh
         })
-        remote.setInt(R.id.refresh, "setColorFilter", primary)
+        remote.setInt(R.id.refresh, "setColorFilter", muted)
         remote.setContentDescription(R.id.refresh, listOfNotNull("Обновить расписание", status.message,
             lastSync?.let { "Последняя синхронизация ${syncTime.format(it)} МСК" }).joinToString(". "))
         val date = lesson?.date ?: state.date
@@ -290,7 +293,7 @@ object WidgetViews {
             else -> date.shortDate()
         }
         val header = if (tiny || dateLabel == date.shortDate()) dateLabel else "$dateLabel · ${date.shortDate()}"
-        label(R.id.date, header, if (tiny) 10f else 11f, text)
+        label(R.id.date, header, if (tiny) 10f else 11f, muted)
         val mode = when {
             lesson == null -> "ОТДЫХ"
             state.mode == Mode.ACTIVE -> "СЕЙЧАС"
@@ -298,11 +301,11 @@ object WidgetViews {
             else -> "СЛЕДУЮЩИЙ"
         }
         val count = if (lesson != null) " · ${state.day.indexOf(lesson) + 1}/${state.day.size}" else ""
-        label(R.id.mode, mode + count, if (tiny) 8.5f else 10f, cardInk)
+        label(R.id.mode, mode + count, if (tiny) 8.5f else 10f, accent)
         val subject = lesson?.name ?: "Нет уроков"
         val compactSubject = when (subject) {
-            "Физика (профиль)" -> "Физика проф."
-            "История (профиль)" -> "История проф."
+            "Физика (профиль)" -> if (tiny || short) "Физ. проф." else "Физика\nпроф."
+            "История (профиль)" -> if (tiny || short) "Ист. проф." else "История\nпроф."
             "Физика (база)" -> "Физика баз."
             "История (база)" -> "История баз."
             else -> if (tiny || short) tightFutureName(subject, true) else subject
@@ -312,17 +315,17 @@ object WidgetViews {
         remote.setContentDescription(R.id.subject, subject)
         val time = state.widgetTime().orEmpty()
         show(R.id.bell, time.isNotEmpty())
-        label(R.id.bell, time, if (tiny || short) 10.5f else 13f, cardInk)
+        label(R.id.bell, time, if (tiny || short) 10.5f else 13f, muted)
         val next = state.following.firstOrNull()
         val footer = if (next != null) "Далее · ${tightFutureName(next.name, tiny)}" else if (lesson != null) "Последний урок дня" else profile.label
         show(R.id.compact_next, !short)
-        label(R.id.compact_next, footer, if (tiny) 10f else 11f, soft)
+        label(R.id.compact_next, footer, if (tiny) 10f else 11f, muted)
         if (next != null) remote.setContentDescription(R.id.compact_next, "Далее ${next.name}, ${next.bell.start}")
         val progress = if (date == state.date && state.today.isNotEmpty()) state.done.toFloat() / state.today.size else 0f
         show(R.id.compact_progress, height >= 160f && date == state.date && state.today.isNotEmpty())
         remote.setProgressBar(R.id.compact_progress, 100, (progress * 100).toInt(), false)
         if (Build.VERSION.SDK_INT >= 31) {
-            remote.setColorStateList(R.id.compact_progress, "setProgressTintList", ColorStateList.valueOf(primary))
+            remote.setColorStateList(R.id.compact_progress, "setProgressTintList", ColorStateList.valueOf(accent))
         }
         remote.setContentDescription(R.id.compact_progress, "${state.done} из ${state.today.size} уроков завершено")
         return remote
@@ -362,7 +365,7 @@ object WidgetViews {
         else -> name
     }
 
-    private fun subjectIcon(name: String): Int = when (name.substringBefore(" (")) {
+    internal fun subjectIcon(name: String): Int = when (name.substringBefore(" (")) {
         "Физика" -> R.drawable.ic_atom
         "История", "Обществознание" -> R.drawable.ic_history
         "География" -> R.drawable.ic_globe

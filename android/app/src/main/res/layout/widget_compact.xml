@@ -24,8 +24,8 @@
         android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:layout_marginTop="4dp"
         android:orientation="vertical" android:gravity="center_vertical"
-        android:paddingHorizontal="8dp" android:paddingVertical="4dp"
-        android:background="@drawable/rose_accent">
+        android:paddingHorizontal="3dp" android:paddingVertical="3dp"
+        android:background="@android:color/transparent">
         <TextView android:id="@id/mode" style="@style/Widget.Rose.Label"
             android:layout_width="match_parent" android:layout_height="wrap_content" />
         <TextView android:id="@id/subject" style="@style/Widget.Rose.Label"
