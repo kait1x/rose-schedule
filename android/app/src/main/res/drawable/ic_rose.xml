@@ -1,1 +1,13 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:pathData="M12,21 C9,18 3,14 3,8.5 C3,4 9,3 12,7 C15,3 21,4 21,8.5 C21,14 15,18 12,21 Z" android:fillColor="#B17287" android:strokeColor="#875365" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" /></vector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="100" android:viewportHeight="100">
+    <group android:translateX="-5" android:translateY="0">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M32,48 C28,39 30,30 36,21 C39,17 40,10 44,9 C49,8 56,12 63,13 C68,14 71,17 73,20 C60,20 49,25 44,33 C38,39 36,49 36,59 C34,56 33,52 32,48 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M48,31 C57,23 68,19 81,20 C87,20 88,23 88,28 C88,33 91,38 90,44 C89,54 82,59 70,64 C75,54 73,45 67,39 C61,33 54,31 48,31 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M14,48 C15,39 27,32 30,34 C27,45 31,56 38,66 C41,71 43,75 45,79 C38,81 31,77 26,72 C21,67 19,57 14,52 C12,50 12,49 14,48 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M40,39 C42,34 52,33 58,35 C64,37 69,42 69,46 C66,50 61,52 57,53 C59,47 57,43 52,42 C48,41 45,43 44,46 C42,44 40,42 40,39 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M47,45 C49,42 55,43 57,47 C58,50 56,53 54,55 C51,55 48,54 46,51 C45,49 45,47 47,45 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M39,44 C42,51 49,56 57,56 C61,55 65,54 70,51 C70,57 67,61 62,65 C54,69 48,73 45,78 C40,72 37,66 37,60 C37,54 39,49 39,44 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M48,80 C49,73 58,67 68,62 C77,57 87,52 91,47 C94,44 96,47 97,51 C99,56 95,62 94,67 C93,72 89,75 83,76 C69,79 57,86 47,91 C46,88 46,84 48,80 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M51,87 C63,81 73,78 82,78 C78,85 71,90 61,91 C57,91 54,90 51,87 Z" />
+    </group>
+</vector>

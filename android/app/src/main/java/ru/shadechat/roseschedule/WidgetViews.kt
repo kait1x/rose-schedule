@@ -30,12 +30,6 @@ private data class WidgetPalette(
 )
 
 private fun Appearance.palette(): WidgetPalette = when (theme) {
-    RoseTheme.System, RoseTheme.Rose -> WidgetPalette(
-        if (solid) R.drawable.rose_solid else R.drawable.rose_surface,
-        R.drawable.rose_panel, R.drawable.rose_chip, R.drawable.rose_accent,
-        0xFF2A151D.toInt(), 0xFF55414A.toInt(), 0xFF9A2A53.toInt(),
-        0xFF3F1026.toInt(), 0xFF4C3340.toInt(), if (solid) 0xFFF9EBEF.toInt() else 0xFFF4E7EC.toInt(),
-    )
     RoseTheme.AMOLED -> WidgetPalette(
         if (solid) R.drawable.amoled_solid else R.drawable.amoled_surface,
         R.drawable.amoled_panel, R.drawable.amoled_chip, R.drawable.amoled_accent,
@@ -53,6 +47,12 @@ private fun Appearance.palette(): WidgetPalette = when (theme) {
         R.drawable.cream_panel, R.drawable.cream_chip, R.drawable.cream_accent,
         0xFF2C1C12.toInt(), 0xFF574236.toInt(), 0xFF80522F.toInt(),
         0xFF321703.toInt(), 0xFF513D2B.toInt(), if (solid) 0xFFF8EDE0.toInt() else 0xFFF4E9DD.toInt(),
+    )
+    else -> WidgetPalette(
+        if (solid) R.drawable.rose_solid else R.drawable.rose_surface,
+        R.drawable.rose_panel, R.drawable.rose_chip, R.drawable.rose_accent,
+        0xFF2A151D.toInt(), 0xFF55414A.toInt(), 0xFF9A2A53.toInt(),
+        0xFF3F1026.toInt(), 0xFF4C3340.toInt(), if (solid) 0xFFF9EBEF.toInt() else 0xFFF4E7EC.toInt(),
     )
 }
 
@@ -76,15 +76,16 @@ object WidgetViews {
         val shallow = height < 133
         val narrowList = width < 320
         val palette = appearance.palette()
-        val dynamic = if (appearance.theme == RoseTheme.System) systemColorScheme(context) else null
-        val surface = dynamic?.surfaceContainer?.let { it.toArgb() } ?: palette.surfaceColor
-        val text = dynamic?.onSurface?.let { it.toArgb() } ?: palette.text
-        val soft = dynamic?.onSurfaceVariant?.let { it.toArgb() } ?: palette.soft
-        val primary = dynamic?.primary?.let { it.toArgb() } ?: palette.primary
-        val onPrimaryContainer = dynamic?.onPrimaryContainer?.let { it.toArgb() } ?: palette.onPrimaryContainer
-        val onSecondaryContainer = dynamic?.onSecondaryContainer?.let { it.toArgb() } ?: palette.onSecondaryContainer
-        val timeColor = appearance.accent.takeIf { it.isNotEmpty() && validAccent(it) }
-            ?.let(Color::parseColor)?.takeIf { ColorUtils.calculateContrast(it, surface) >= 4.5 } ?: primary
+        val scheme = roseColorScheme(context, appearance.theme, appearance.accent)
+        val surface = (if (appearance.solid) scheme.surface else scheme.surfaceContainer).toArgb()
+        val text = scheme.onSurface.toArgb()
+        val soft = scheme.onSurfaceVariant.toArgb()
+        val primary = scheme.primary.toArgb()
+        val onPrimaryContainer = scheme.onPrimaryContainer.toArgb()
+        val onSecondaryContainer = scheme.onSecondaryContainer.toArgb()
+        val timeColor = primary
+        val graphite = appearance.theme == RoseTheme.System && appearance.accent.isBlank()
+        if (compact) return renderCompact(context, profile, state, width, height, status, lastSync, palette, graphite, surface, text, primary)
         // Launchers often report a slightly larger height than they draw, so keep a margin.
         val contentHeight = (height - if (short) 62f else 74f) * 0.92f
         val preferredScale = min(context.resources.configuration.fontScale.coerceAtLeast(1f), when {
@@ -108,6 +109,8 @@ object WidgetViews {
             remote.setInt(id, "setBackgroundResource", drawable)
             if (Build.VERSION.SDK_INT >= 31) {
                 remote.setColorStateList(id, "setBackgroundTintList", tone?.let(ColorStateList::valueOf))
+            } else if (tone != null) {
+                remote.setInt(id, "setBackgroundColor", tone)
             }
         }
 
@@ -116,18 +119,13 @@ object WidgetViews {
             remote.setInt(id, "setColorFilter", color)
         }
 
-        background(R.id.widget_root, palette.surface, dynamic?.let { surface })
+        background(R.id.widget_root, palette.surface, surface)
         if (shallow) remote.setViewPadding(R.id.widget_root, dp(context, 14), dp(context, 10), dp(context, 14), dp(context, 10))
-        background(R.id.panel, palette.panel, dynamic?.let {
-            if (appearance.solid) surface else it.secondaryContainer.toArgb()
-        })
-        if (appearance.solid && dynamic == null) {
-            remote.setInt(R.id.panel, "setBackgroundResource", android.R.color.transparent)
-        }
-        background(R.id.mode, palette.chip, dynamic?.secondaryContainer?.let { it.toArgb() })
-        background(R.id.profile, palette.chip, dynamic?.surfaceContainerHigh?.let { it.toArgb() })
-        background(R.id.subject_icon, palette.primaryContainer, dynamic?.primaryContainer?.let { it.toArgb() })
-        background(R.id.refresh, palette.primaryContainer, dynamic?.primaryContainer?.let { it.toArgb() })
+        background(R.id.panel, palette.panel, if (appearance.solid) surface else scheme.secondaryContainer.toArgb())
+        background(R.id.mode, palette.chip, scheme.secondaryContainer.toArgb())
+        background(R.id.profile, palette.chip, scheme.surfaceContainerHigh.toArgb())
+        background(R.id.subject_icon, palette.primaryContainer, scheme.primaryContainer.toArgb())
+        background(R.id.refresh, palette.primaryContainer, scheme.primaryContainer.toArgb())
 
         val recent = status.changedAt?.let { Duration.between(it, state.now).seconds in 0..44 } == true
         val activity = when {
@@ -244,6 +242,138 @@ object WidgetViews {
         return remote
     }
 
+    /** Separate 2×2 composition, with a large tonal lesson card and day progress. */
+    private fun renderCompact(
+        context: Context, profile: Profile, state: ScheduleState,
+        width: Float, height: Float, status: SyncStatus, lastSync: Instant?,
+        palette: WidgetPalette, graphite: Boolean,
+        surface: Int, text: Int, primary: Int,
+    ): RemoteViews {
+        val remote = RemoteViews(context.packageName, R.layout.widget_compact)
+        val lesson = state.main
+        val short = height < 145f
+        val tiny = width < 145f
+        val inset = if (short || tiny) 7 else 12
+        val dark = ColorUtils.calculateLuminance(surface) < 0.5
+        val neutral = if (graphite) (if (dark) 0xFF252527.toInt() else 0xFFF0EFF0.toInt()) else surface
+        val ink = if (graphite) (if (dark) 0xFFF2F2F4.toInt() else 0xFF202124.toInt()) else text
+        val muted = contrastAccent(ColorUtils.blendARGB(ink, neutral, 0.25f), neutral)
+        val accent = if (graphite) ink else contrastAccent(primary, neutral)
+        val available = (width - 2 * inset - 10f).coerceAtLeast(48f)
+        fun label(id: Int, value: String, size: Float, color: Int) {
+            remote.setTextViewText(id, value)
+            remote.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
+            remote.setTextColor(id, color)
+        }
+        fun show(id: Int, visible: Boolean) = remote.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+        fun bg(id: Int, drawable: Int, tint: Int?) {
+            remote.setInt(id, "setBackgroundResource", drawable)
+            if (Build.VERSION.SDK_INT >= 31) remote.setColorStateList(id, "setBackgroundTintList", tint?.let(ColorStateList::valueOf))
+            else if (tint != null) remote.setInt(id, "setBackgroundColor", tint)
+        }
+
+        // Launcher-reported dimensions can exceed the actual drawn content width.
+        // Measure the bold text with a conservative width budget before publishing.
+        val subjectPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        }
+        fun fits(value: String, size: Float, budget: Float = available): Boolean {
+            subjectPaint.textSize = size
+            return subjectPaint.measureText(value) <= budget
+        }
+        fun compactName(name: String): String = when (name) {
+            "Обществознание" -> "Общество"
+            "Физика (профиль)" -> "Физика проф."
+            "История (профиль)" -> "История проф."
+            "Физика (база)" -> "Физика баз."
+            "История (база)" -> "История баз."
+            "Разговоры о важном" -> "Разговоры"
+            "Русский язык" -> "Русский"
+            "Анализ текста" -> "Анализ текста"
+            "Физкультура" -> "Физ-ра"
+            else -> name
+        }
+        fun fitLabel(name: String, size: Float): Pair<String, Float> {
+            val shortName = compactName(name)
+            val candidates = listOf(name, shortName, tightFutureName(name, true)).distinct()
+            for (candidate in candidates) {
+                if (fits(candidate, size)) return candidate to size
+            }
+            for (font in listOf(size - 1f, size - 2f, 11f).filter { it >= 10f }) {
+                for (candidate in candidates.asReversed()) {
+                    if (fits(candidate, font)) return candidate to font
+                }
+            }
+            return shortName to 10f
+        }
+
+        bg(R.id.widget_root, palette.surface, neutral)
+        bg(R.id.refresh, palette.chip, ColorUtils.blendARGB(neutral, ink, 0.10f))
+        bg(R.id.compact_next, palette.chip, ColorUtils.blendARGB(neutral, ink, 0.08f))
+        remote.setViewPadding(R.id.widget_root, dp(context, inset), dp(context, inset), dp(context, inset), dp(context, inset))
+
+        val recent = status.changedAt?.let { Duration.between(it, state.now).seconds in 0..44 } == true
+        remote.setImageViewResource(R.id.refresh, when {
+            status.active -> R.drawable.ic_hourglass
+            recent && status.message == "Обновлено" -> R.drawable.ic_check
+            recent -> R.drawable.ic_sync_issue
+            else -> R.drawable.ic_refresh
+        })
+        remote.setInt(R.id.refresh, "setColorFilter", muted)
+        remote.setContentDescription(R.id.refresh, listOfNotNull("Обновить расписание", status.message,
+            lastSync?.let { "Последняя синхронизация ${syncTime.format(it)} МСК" }).joinToString(". "))
+
+        val date = lesson?.date ?: state.date
+        val index = lesson?.let { state.day.indexOf(it) + 1 } ?: 0
+        val count = if (index > 0) "$index/${state.day.size}" else ""
+        val header = when {
+            lesson == null -> "Rose"
+            date == state.date.plusDays(1) -> "Завтра"
+            date != state.date -> date.shortDate()
+            state.mode == Mode.ACTIVE -> if (tiny) "Урок $count" else "Сейчас · $count"
+            state.mode == Mode.BREAK -> "Перемена"
+            else -> "Сегодня"
+        }
+        label(R.id.date, header, if (tiny) 10f else 11f, muted)
+        val time = if (lesson == null) "" else if (state.mode == Mode.ACTIVE) lesson.bell.end.toString() else lesson.bell.start.toString()
+        val mode = when {
+            lesson == null -> ""
+            state.mode == Mode.ACTIVE -> "УРОК ЗАКОНЧИТСЯ В"
+            else -> "НАЧАЛО УРОКА"
+        }
+        show(R.id.mode, !short && mode.isNotEmpty())
+        label(R.id.mode, mode, 9f, muted)
+        val timeSize = if (short || tiny) 24f else 32f
+        show(R.id.bell, time.isNotEmpty())
+        label(R.id.bell, time, timeSize, accent)
+        remote.setContentDescription(R.id.bell, if (state.mode == Mode.ACTIVE) "Урок до $time" else "Начало урока в $time")
+        val subject = lesson?.name ?: "Нет уроков"
+        val (subjectText, subjectSize) = fitLabel(subject, if (tiny || short) 13f else 17f)
+        label(R.id.subject, subjectText, subjectSize, ink)
+        remote.setContentDescription(R.id.subject, subject)
+        val next = state.following.firstOrNull()
+        val footer = when {
+            next != null -> {
+                val name = tightFutureName(next.name, true)
+                val full = "Далее · $name"
+                if (fits(full, 10f, available - 8f)) full else name
+            }
+            lesson != null -> if (tiny) "Последний" else "Последний урок"
+            else -> profile.label
+        }
+        show(R.id.compact_next, !short)
+        label(R.id.compact_next, footer, 10f, muted)
+        if (next != null) remote.setContentDescription(R.id.compact_next, "Далее ${next.name}, ${next.bell.start}")
+        val progress = if (date == state.date && state.today.isNotEmpty()) state.done.toFloat() / state.today.size else 0f
+        show(R.id.compact_progress, height >= 160f && date == state.date && state.today.isNotEmpty())
+        remote.setProgressBar(R.id.compact_progress, 100, (progress * 100).toInt(), false)
+        if (Build.VERSION.SDK_INT >= 31) {
+            remote.setColorStateList(R.id.compact_progress, "setProgressTintList", ColorStateList.valueOf(accent))
+        }
+        remote.setContentDescription(R.id.compact_progress, "${state.done} из ${state.today.size} уроков завершено")
+        return remote
+    }
+
     // Text line height with includeFontPadding=false is about 1.2× the font size.
     private fun line(size: Float, scale: Float) = size * scale * 1.2f
 
@@ -278,7 +408,7 @@ object WidgetViews {
         else -> name
     }
 
-    private fun subjectIcon(name: String): Int = when (name.substringBefore(" (")) {
+    internal fun subjectIcon(name: String): Int = when (name.substringBefore(" (")) {
         "Физика" -> R.drawable.ic_atom
         "История", "Обществознание" -> R.drawable.ic_history
         "География" -> R.drawable.ic_globe

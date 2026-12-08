@@ -135,9 +135,7 @@ class ScheduleRepository(
     }
 }
 
-enum class RoseTheme(val label: String) {
-    System("Системная"), Rose("Rose"), AMOLED("AMOLED"), Lavender("Lavender"), Cream("Cream"),
-}
+
 
 data class Appearance(val theme: RoseTheme = RoseTheme.System, val accent: String = "", val solid: Boolean = false)
 

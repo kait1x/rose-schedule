@@ -35,6 +35,29 @@ jobs:
       - name: Tests and lint
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug || ./gradlew :app:testDebugUnitTest :app:lintDebug
 
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rose-test-diagnostics
+          path: |
+            android/app/build/test-results/testDebugUnitTest/
+            android/app/build/reports/tests/testDebugUnitTest/
+            android/app/build/widget-shots/
+          if-no-files-found: ignore
+
+      - name: Build preview APK
+        if: github.event_name == 'pull_request'
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload preview APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoseSchedule-Android-preview
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
       - name: Check release
         id: release
         if: startsWith(github.ref, 'refs/tags/android-v')
