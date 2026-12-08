@@ -85,6 +85,7 @@ object WidgetViews {
         val onSecondaryContainer = dynamic?.onSecondaryContainer?.let { it.toArgb() } ?: palette.onSecondaryContainer
         val timeColor = appearance.accent.takeIf { it.isNotEmpty() && validAccent(it) }
             ?.let(Color::parseColor)?.takeIf { ColorUtils.calculateContrast(it, surface) >= 4.5 } ?: primary
+        if (compact) return renderCompact(context, profile, state, width, height, status, lastSync, palette, dynamic, surface, text, soft, primary)
         // Launchers often report a slightly larger height than they draw, so keep a margin.
         val contentHeight = (height - if (short) 62f else 74f) * 0.92f
         val preferredScale = min(context.resources.configuration.fontScale.coerceAtLeast(1f), when {
@@ -241,6 +242,89 @@ object WidgetViews {
                 })
             }
         }
+        return remote
+    }
+
+    /** Separate 2×2 composition, with a large tonal lesson card and day progress. */
+    private fun renderCompact(
+        context: Context, profile: Profile, state: ScheduleState,
+        width: Float, height: Float, status: SyncStatus, lastSync: Instant?,
+        palette: WidgetPalette, dynamic: androidx.compose.material3.ColorScheme?,
+        surface: Int, text: Int, soft: Int, primary: Int,
+    ): RemoteViews {
+        val remote = RemoteViews(context.packageName, R.layout.widget_compact)
+        val lesson = state.main
+        val short = height < 145f
+        val tiny = width < 145f
+        val inset = if (short || tiny) 6 else 10
+        val cardTone = dynamic?.primaryContainer?.toArgb()
+        val cardInk = dynamic?.onPrimaryContainer?.toArgb() ?: palette.onPrimaryContainer
+        fun label(id: Int, value: String, size: Float, color: Int) {
+            remote.setTextViewText(id, value)
+            remote.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
+            remote.setTextColor(id, color)
+        }
+        fun show(id: Int, visible: Boolean) = remote.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+        fun bg(id: Int, drawable: Int, tint: Int?) {
+            remote.setInt(id, "setBackgroundResource", drawable)
+            if (Build.VERSION.SDK_INT >= 31) remote.setColorStateList(id, "setBackgroundTintList", tint?.let(ColorStateList::valueOf))
+        }
+        bg(R.id.widget_root, palette.surface, dynamic?.let { surface })
+        bg(R.id.compact_card, palette.primaryContainer, cardTone)
+        bg(R.id.refresh, palette.chip, dynamic?.surfaceContainerHigh?.toArgb())
+        remote.setViewPadding(R.id.widget_root, dp(context, inset), dp(context, inset), dp(context, inset), dp(context, inset))
+        val recent = status.changedAt?.let { Duration.between(it, state.now).seconds in 0..44 } == true
+        remote.setImageViewResource(R.id.refresh, when {
+            status.active -> R.drawable.ic_hourglass
+            recent && status.message == "Обновлено" -> R.drawable.ic_check
+            recent -> R.drawable.ic_sync_issue
+            else -> R.drawable.ic_refresh
+        })
+        remote.setInt(R.id.refresh, "setColorFilter", primary)
+        remote.setContentDescription(R.id.refresh, listOfNotNull("Обновить расписание", status.message,
+            lastSync?.let { "Последняя синхронизация ${syncTime.format(it)} МСК" }).joinToString(". "))
+        val date = lesson?.date ?: state.date
+        val dateLabel = when (date) {
+            state.date -> "Сегодня"
+            state.date.plusDays(1) -> "Завтра"
+            else -> date.shortDate()
+        }
+        val header = if (tiny || dateLabel == date.shortDate()) dateLabel else "$dateLabel · ${date.shortDate()}"
+        label(R.id.date, header, if (tiny) 10f else 11f, text)
+        val mode = when {
+            lesson == null -> "ОТДЫХ"
+            state.mode == Mode.ACTIVE -> "СЕЙЧАС"
+            state.mode == Mode.BREAK -> "ПЕРЕМЕНА"
+            else -> "СЛЕДУЮЩИЙ"
+        }
+        val count = if (lesson != null) " · ${state.day.indexOf(lesson) + 1}/${state.day.size}" else ""
+        label(R.id.mode, mode + count, if (tiny) 8.5f else 10f, cardInk)
+        val subject = lesson?.name ?: "Нет уроков"
+        val compactSubject = when (subject) {
+            "Физика (профиль)" -> "Физика проф."
+            "История (профиль)" -> "История проф."
+            "Физика (база)" -> "Физика баз."
+            "История (база)" -> "История баз."
+            else -> if (tiny || short) tightFutureName(subject, true) else subject
+        }
+        remote.setInt(R.id.subject, "setMaxLines", if (short && height < 125f) 1 else 2)
+        label(R.id.subject, compactSubject, if (short || tiny) 13f else 17f, cardInk)
+        remote.setContentDescription(R.id.subject, subject)
+        val time = state.widgetTime().orEmpty()
+        show(R.id.bell, time.isNotEmpty())
+        label(R.id.bell, time, if (tiny || short) 10.5f else 13f, cardInk)
+        val next = state.following.firstOrNull()
+        val footer = if (next != null) "Далее · ${tightFutureName(next.name, tiny)}" else if (lesson != null) "Последний урок дня" else profile.label
+        show(R.id.compact_next, !short)
+        label(R.id.compact_next, footer, if (tiny) 10f else 11f, soft)
+        if (next != null) remote.setContentDescription(R.id.compact_next, "Далее ${next.name}, ${next.bell.start}")
+        val progress = if (date == state.date && state.today.isNotEmpty()) state.done.toFloat() / state.today.size else 0f
+        show(R.id.compact_progress, height >= 160f && date == state.date && state.today.isNotEmpty())
+        remote.setProgressBar(R.id.compact_progress, 100, (progress * 100).toInt(), false)
+        if (Build.VERSION.SDK_INT >= 31) {
+            remote.setColorStateList(R.id.compact_progress, "setProgressTintList", ColorStateList.valueOf(primary))
+        }
+        remote.setContentDescription(R.id.compact_progress, "${state.done} из ${state.today.size} уроков завершено")
         return remote
     }
 

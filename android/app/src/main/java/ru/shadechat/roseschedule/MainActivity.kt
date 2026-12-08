@@ -297,6 +297,8 @@ private fun RoseScreen(model: RoseViewModel) {
     var help by rememberSaveable { mutableStateOf(false) }
     var showWidgetPreview by rememberSaveable { mutableStateOf(false) }
     var offset by rememberSaveable { mutableLongStateOf(0) }
+    var dayTab by rememberSaveable { mutableStateOf("today") }
+    val scope = rememberCoroutineScope()
     var now by remember { mutableStateOf(Instant.now()) }
     val engine = ScheduleEngine(Clock.fixed(now, ScheduleEngine.SCHOOL_ZONE))
     val state = engine.state(schedule)
@@ -314,8 +316,9 @@ private fun RoseScreen(model: RoseViewModel) {
     LaunchedEffect(navigate) {
         if (navigate > 0 && profile != null) {
             config = false
+            dayTab = "today"
             offset = 0
-            list.scrollToItem(1)
+            list.scrollToItem(0)
         }
     }
 
@@ -323,6 +326,7 @@ private fun RoseScreen(model: RoseViewModel) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
+                Column {
                 TopAppBar(
                     title = {
                         Row(
@@ -357,6 +361,23 @@ private fun RoseScreen(model: RoseViewModel) {
                         }
                     },
                 )
+                if (profile != null && !config) {
+                    ExpressiveChoices(
+                        options = listOf("today", "tomorrow", "week"),
+                        selected = dayTab,
+                        label = { when (it) {
+                            "today" -> "Сегодня"
+                            "tomorrow" -> "Завтра"
+                            else -> "Неделя"
+                        } },
+                        onSelect = {
+                            dayTab = it
+                            scope.launch { list.scrollToItem(0) }
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                }
+                }
             },
         ) { padding ->
             if (config && profile != null) {
@@ -371,34 +392,87 @@ private fun RoseScreen(model: RoseViewModel) {
                     contentPadding = PaddingValues(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    item(key = "overview") {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            if (profile == null) {
-                                Text(
-                                    "Выберите учебный профиль",
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
-                                )
+                    if (profile == null) {
+                        item(key = "chooseProfile") {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text("Выберите учебный профиль", style = MaterialTheme.typography.headlineSmall)
                                 Profiles(null, model::select)
-                            } else {
-                                Text(
-                                    "${state.date.shortDate()}  ·  Сегодня  ·  МСК",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    state.date.dayName(),
-                                    style = MaterialTheme.typography.displaySmall,
-                                )
-                                Profiles(profile, model::select)
+                                UpdateBanner(model.app.updater)
                             }
-                            UpdateBanner(model.app.updater)
-                            if (profile != null) {
-                                ExpressiveToday(state, status) {
-                                    WidgetRuntime.requestSync(activity, profile, true)
+                        }
+                    } else {
+                        if (dayTab == "week") {
+                            item(key = "week") {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text("Расписание недели", style = MaterialTheme.typography.headlineSmall)
+                                    Text("${start.shortDate()} — ${start.plusDays(6).shortDate()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    ExpressiveChoices(
+                                        options = listOf(0L, 1L), selected = offset,
+                                        label = { if (it == 0L) "Текущая" else "Следующая" },
+                                        onSelect = { offset = it },
+                                    )
+                                }
+                            }
+                            items(7, key = { "week-${start.plusDays(it.toLong())}" }) { i ->
+                                val date = start.plusDays(i.toLong())
+                                WeekDay(profile, date, state.date, engine.lessons(schedule, date), schedule, now, model)
+                            }
+                        } else {
+                            val date = if (dayTab == "tomorrow") state.date.plusDays(1) else state.date
+                            val lessons = engine.lessons(schedule, date)
+                            item(key = "day-summary-$dayTab") {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                    shape = RoundedCornerShape(28.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                ) {
+                                    Row(
+                                        Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                if (dayTab == "today") "Сегодня · ${profile.label}" else "Завтра · ${profile.label}",
+                                                style = MaterialTheme.typography.labelLarge,
+                                            )
+                                            Text(
+                                                date.dayName() + ", " + date.shortDate(),
+                                                style = MaterialTheme.typography.headlineSmall,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                            Text(
+                                                if (lessons.isEmpty()) "Нет уроков" else "${lessons.size} уроков · ${lessons.first().bell.start}–${lessons.last().bell.end}",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                            )
+                                        }
+                                        IconButton(onClick = { WidgetRuntime.requestSync(activity, profile, true) }, enabled = !status.active) {
+                                            Icon(painterResource(R.drawable.ic_refresh), contentDescription = "Обновить расписание")
+                                        }
+                                    }
+                                }
+                            }
+                            item(key = "daily-$date") {
+                                WeekDay(profile, date, state.date, lessons, schedule, now, model, showDateHeader = false)
+                            }
+                        }
+                        item(key = "tools") {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                UpdateBanner(model.app.updater)
+                                if (dayTab == "today") {
+                                    ExpressiveToday(state, status) {
+                                        WidgetRuntime.requestSync(activity, profile, true)
+                                    }
                                 }
                                 TextButton(
                                     onClick = { showWidgetPreview = !showWidgetPreview },
@@ -411,42 +485,8 @@ private fun RoseScreen(model: RoseViewModel) {
                                         WidgetRuntime.requestSync(activity, profile, true)
                                     }
                                 }
+                                Profiles(profile, model::select)
                             }
-                        }
-                    }
-                    if (profile != null) {
-                        item(key = "week") {
-                            Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Row(
-                                    Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        "Расписание недели",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Text(
-                                        "${start.shortDate()} — ${start.plusDays(6).shortDate()}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                ExpressiveChoices(
-                                    options = listOf(0L, 1L),
-                                    selected = offset,
-                                    label = { if (it == 0L) "Текущая" else "Следующая" },
-                                    onSelect = { offset = it },
-                                )
-                            }
-                        }
-                        items(7, key = { start.plusDays(it.toLong()).toString() }) { i ->
-                            val date = start.plusDays(i.toLong())
-                            WeekDay(profile, date, state.date, engine.lessons(schedule, date), schedule, now, model)
                         }
                     }
                 }
@@ -472,10 +512,11 @@ private fun <T> ExpressiveChoices(
     selected: T?,
     label: (T) -> String,
     onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().selectableGroup(),
+        modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         options.forEach { option ->
@@ -889,6 +930,7 @@ private fun WeekDay(
     schedule: Schedule,
     now: Instant,
     model: RoseViewModel,
+    showDateHeader: Boolean = true,
 ) {
     val changed = date in schedule.overrides
     val holiday = date in schedule.holidays
@@ -904,7 +946,7 @@ private fun WeekDay(
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Row(
+                    if (showDateHeader) Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -934,7 +976,7 @@ private fun WeekDay(
                             changed -> "Изменённое расписание"
                             holiday -> "Каникулы"
                             lessons.isEmpty() -> "Выходной"
-                            else -> "Уроков: ${lessons.size}"
+                            else -> if (showDateHeader) "Уроков: ${lessons.size}" else "Все уроки"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -986,7 +1028,7 @@ private fun WeekDay(
                     Modifier
                         .fillMaxWidth()
                         .background(fill, RoundedCornerShape(radius))
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

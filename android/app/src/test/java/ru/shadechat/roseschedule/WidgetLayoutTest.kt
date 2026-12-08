@@ -83,4 +83,13 @@ class WidgetLayoutTest {
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
+    @Test fun compactWidgetFitsActiveAndUpcomingLessons() {
+        val cases = listOf(170f to 170f, 145f to 150f, 130f to 132f, 110f to 112f)
+        val failures = cases.flatMap { (w, h) ->
+            listOf("08:25", "11:30", "21:07").flatMap { time ->
+                render("compact-$w-$h-${time.replace(':', '-')}", w, h, 1.15f, time).map { "$w × $h $time: $it" }
+            }
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
 }
