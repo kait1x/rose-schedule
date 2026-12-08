@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -110,6 +111,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -304,21 +306,6 @@ private fun RoseScreen(model: RoseViewModel) {
     }
 
     RoseMaterial(appearance) {
-        AnimatedContent(
-            targetState = profile,
-            contentKey = { it == null },
-            modifier = Modifier.fillMaxSize(),
-            transitionSpec = {
-                (fadeIn(tween(300, delayMillis = 65)) +
-                    scaleIn(initialScale = 0.94f, animationSpec = spring(dampingRatio = 0.82f, stiffness = 330f)) +
-                    slideInVertically(tween(440, easing = FastOutSlowInEasing)) { it / 12 })
-                    .togetherWith(fadeOut(tween(180)) +
-                        scaleOut(targetScale = 0.97f, animationSpec = tween(220)) +
-                        slideOutVertically(tween(230)) { -it / 16 })
-            },
-            label = "Rose welcome to timetable",
-        ) { shownProfile ->
-        val profile = shownProfile
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
@@ -344,30 +331,43 @@ private fun RoseScreen(model: RoseViewModel) {
                             }
                         }
                     }
-                    if (profile != null && !config) {
-                        DashboardTabs(dayTab) { tab ->
-                            dayTab = tab
-                            scope.launch { listFor(tab).scrollToItem(0) }
-                        }
-                    }
                 }
             },
         ) { padding ->
+            // The scaffold and window insets remain fixed throughout onboarding.
+            // Finish fading out the welcome screen before showing the timetable.
+            AnimatedContent(
+                targetState = profile,
+                contentKey = { it == null },
+                modifier = Modifier.fillMaxSize().padding(padding).clipToBounds(),
+                transitionSpec = {
+                    (fadeIn(tween(240, delayMillis = 145, easing = FastOutSlowInEasing)) +
+                        slideInVertically(tween(285, delayMillis = 145, easing = FastOutSlowInEasing)) { it / 42 })
+                        .togetherWith(fadeOut(tween(140)))
+                },
+                label = "Welcome to timetable",
+            ) { shownProfile ->
+            val profile = shownProfile
             if (profile == null) {
                 ProfileOnboarding(
-                    modifier = Modifier.padding(padding),
+                    modifier = Modifier.fillMaxSize(),
                     updater = model.app.updater,
                     onContinue = model::select,
                 )
             } else if (config) {
                 SettingsScreen(
-                    Modifier.padding(padding), profile, appearance, preferences, cached, status, model,
+                    Modifier.fillMaxSize(), profile, appearance, preferences, cached, status, model,
                     onPin = { help = true },
                 )
             } else {
+                Column(Modifier.fillMaxSize()) {
+                DashboardTabs(dayTab) { tab ->
+                    dayTab = tab
+                    scope.launch { listFor(tab).scrollToItem(0) }
+                }
                 AnimatedContent(
                     targetState = dayTab,
-                    modifier = Modifier.fillMaxSize().padding(padding),
+                    modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
                     transitionSpec = {
                         (fadeIn(tween(220, delayMillis = 40)) +
                             slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it / 28 })
@@ -449,8 +449,9 @@ private fun RoseScreen(model: RoseViewModel) {
                     }
                 }
                 }
+                }
             }
-        }
+            }
         }
 
         if (help) {
@@ -468,6 +469,7 @@ private fun ProfileOnboarding(
     val c = MaterialTheme.colorScheme
     var choiceKey by rememberSaveable { mutableStateOf<String?>(null) }
     val choice = Profile.from(choiceKey)
+    var opening by remember { mutableStateOf(false) }
     Column(
         modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -530,7 +532,7 @@ private fun ProfileOnboarding(
                 )
                 Profile.entries.forEach { profile ->
                     OnboardingProfileCard(profile, selected = profile == choice) {
-                        choiceKey = profile.key
+                        if (!opening) choiceKey = profile.key
                     }
                 }
             }
@@ -544,8 +546,13 @@ private fun ProfileOnboarding(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Button(
-                    enabled = choice != null,
-                    onClick = { choice?.let(onContinue) },
+                    enabled = choice != null && !opening,
+                    onClick = {
+                        if (!opening) choice?.let {
+                            opening = true
+                            onContinue(it)
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     shape = RoundedCornerShape(28.dp),
                 ) {
@@ -1000,22 +1007,29 @@ private fun WidgetPreview(
     compact: Boolean = false,
     onRefresh: () -> Unit,
 ) {
-    val density = LocalDensity.current
-    AndroidView(
-        factory = { FrameLayout(it) },
-        modifier = (if (compact) Modifier.width(156.dp) else Modifier.fillMaxWidth().widthIn(max = 480.dp)).height(174.dp),
-        update = { frame ->
-            fun render(width: Float) {
-                if (width <= 0) return
-                val view = WidgetViews.render(frame.context, profile, appearance, state, width, 174f, status, lastSync)
-                    .apply(frame.context, frame)
-                view.findViewById<android.view.View>(R.id.refresh)?.setOnClickListener { onRefresh() }
-                frame.removeAllViews()
-                frame.addView(view)
-            }
-            frame.doOnLayout { render(it.width / density.density) }
-        },
-    )
+    // Do not infer the selected widget size from a previously laid out Android View.
+    // Compose constraints are available before RemoteViews is inflated, including after resizing.
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val previewWidth = if (compact) minOf(156.dp, maxWidth) else minOf(480.dp, maxWidth)
+        val previewHeight = 174.dp
+        androidx.compose.runtime.key(compact, previewWidth) {
+            AndroidView(
+                factory = { FrameLayout(it) },
+                modifier = Modifier.width(previewWidth).height(previewHeight),
+                update = { frame ->
+                    val view = WidgetViews.render(
+                        frame.context, profile, appearance, state,
+                        previewWidth.value, previewHeight.value, status, lastSync,
+                    ).apply(frame.context, frame)
+                    view.findViewById<android.view.View>(R.id.refresh)?.setOnClickListener { onRefresh() }
+                    frame.removeAllViews()
+                    frame.addView(view, FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT,
+                    ))
+                },
+            )
+        }
+    }
 }
 
 @Composable
