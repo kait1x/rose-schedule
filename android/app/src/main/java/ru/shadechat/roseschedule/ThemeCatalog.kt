@@ -61,7 +61,9 @@ enum class RoseTheme(
 }
 
 private fun hex(value: String): Int = AndroidColor.parseColor("#$value")
-private fun blend(a: Int, b: Int, fraction: Float): Int = ColorUtils.blendARGB(a, b, fraction)
+// blendARGB truncates the floating-point alpha channel; keep all theme surfaces opaque.
+private fun blend(a: Int, b: Int, fraction: Float): Int =
+    ColorUtils.setAlphaComponent(ColorUtils.blendARGB(a, b, fraction), 255)
 private fun contrast(a: Int, b: Int): Double = ColorUtils.calculateContrast(a, b)
 private fun readableInk(background: Int): Int =
     if (contrast(AndroidColor.WHITE, background) >= contrast(AndroidColor.BLACK, background)) AndroidColor.WHITE else AndroidColor.BLACK
